@@ -53,6 +53,11 @@ pub fn build_router(state: AppState) -> Router {
         .route("/journey/completions", post(progress::complete_journey_level))
         .route("/books/:book_id/progress", put(progress::upsert_book_progress))
         .route("/speed/results", post(progress::record_speed_metric))
+        .route("/games/sessions", post(progress::record_game_session))
+        .route(
+            "/rpg/progress",
+            get(progress::get_rpg_progress).put(progress::upsert_rpg_progress),
+        )
         .route(
             "/studio/projects/:id",
             get(progress::get_studio_project).put(progress::upsert_studio_project),

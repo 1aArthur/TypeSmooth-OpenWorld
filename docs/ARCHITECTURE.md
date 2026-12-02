@@ -18,6 +18,7 @@
   - Contrato explícito `/api/garden/sessions` com `energyDebited: 0` para Jardim de Glifos e minijogos.
 - **`modules/progress.rs`**:
   - `#[serde(deny_unknown_fields)]` em endpoints de mutação garantindo que **nunca sejam enviados ou persistidos texto digitado ou keylogs**, somente métricas agregadas (`wpm`, `accuracy`, `errorCount`, `stars`, posição de leitura).
+  - `/api/rpg/progress` (`GET`/`PUT`) e `/api/games/sessions` (`POST`) sincronizam capítulos, classes (`guerreiro|mago|arqueiro`), habilidades desbloqueadas e recompensas determinísticas limitadas no servidor para **Type RPG Fight** e **Guardiões do Viveiro**, mantendo modo solo sem chat/multiplayer no RPG.
   - Projetos do Estúdio 2D/2.5D/3D exigem `visibility = 'private'` no schema e na camada de aplicação.
 - **`modules/social.rs` e `modules/race_ws.rs`**:
   - Faixa etária estritamente `under18 | adult` (autodeclarada, `age_tier_verified = false`), sem idade exata ou data de nascimento.

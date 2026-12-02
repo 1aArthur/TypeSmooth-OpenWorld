@@ -1,145 +1,165 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HubOverview from '../components/HubOverview.tsx';
+import HomeAreaTabs from '../components/HomeAreaTabs.tsx';
+import NavIcon from '../components/NavIcon.astro';
 
-const modules = [
-  {
-    href: '/jornada',
-    title: 'Jornada Estruturada',
-    meta: '55 níveis · 11 trilhas',
-    description:
-      'Evolua da fileira base à fluência em português e código, preservando IDs e contentVersion de cada etapa.',
-    cta: 'Abrir Jornada',
-  },
-  {
-    href: '/livros',
-    title: 'Livros em Domínio Público',
-    meta: 'Capítulos sincronizados',
-    description:
-      'Pratique com obras clássicas em português brasileiro salvando apenas posição, WPM, erros e precisão.',
-    cta: 'Ler e Digitar',
-  },
-  {
-    href: '/velocidade',
-    title: 'Teste de Velocidade',
-    meta: '15s a 120s · Replay visual',
-    description:
-      'Linhas aleatórias por dificuldade, métricas em tempo real e replay visual de cadência sem armazenar keylogs.',
-    cta: 'Iniciar Teste',
-  },
-  {
-    href: '/jardim',
-    title: 'Jardim de Glifos',
-    meta: 'Tower defense solo · 0 energia',
-    description:
-      'Plante torres rúnicas e digite glifos para proteger o Núcleo Botânico contra ondas de sombreados.',
-    cta: 'Defender Jardim',
-  },
-  {
-    href: '/corrida',
-    title: 'Corrida',
-    meta: '5 mapas · Nitro e poderes',
-    description:
-      'Mapas progressivos acessíveis a iniciantes, carros da equipe, bots simulados rotulados e regras estritas para menores.',
-    cta: 'Ir para a Pista',
-  },
-  {
-    href: '/codinglab',
-    title: 'CodingLab',
-    meta: 'Rust · TypeScript · SQL · Astro',
-    description:
-      'Treine sintaxe real de programação solo ou em salas privadas autorizadas por amizade.',
-    cta: 'Praticar Código',
-  },
-  {
-    href: '/estudio',
-    title: 'Estúdio 2D / 2.5D / 3D',
-    meta: 'Privado por padrão · 3D sob demanda',
-    description:
-      'Monte cenários em 2D e isométrico 2.5D com carregamento lazy de Three.js ao ativar o preview 3D.',
-    cta: 'Abrir Estúdio',
-  },
-  {
-    href: '/loja',
-    title: 'Economia e Cosméticos',
-    meta: 'Determinístico · Sem loot box',
-    description:
-      'Catálogo criado pela equipe exibindo item, custo e efeito antes da troca. Bloqueado para menores de 18 anos.',
-    cta: 'Ver Catálogo',
-  },
-  {
-    href: '/social',
-    title: 'Perfil, Amizades e Privacidade',
-    meta: 'Chat por emoji · Denúncia real',
-    description:
-      'Gerencie nome público, faixa etária autodeclarada, amizades, bloqueios e proteções para menores.',
-    cta: 'Gerenciar Conta',
-  },
+const treeFruits = [
+  { letter: 'A', cx: 144, cy: 94, delay: '0s' },
+  { letter: 'S', cx: 204, cy: 62, delay: '0.35s' },
+  { letter: 'D', cx: 266, cy: 90, delay: '0.7s' },
+  { letter: 'F', cx: 118, cy: 144, delay: '0.2s' },
+  { letter: 'J', cx: 184, cy: 126, delay: '0.55s' },
+  { letter: 'K', cx: 246, cy: 138, delay: '0.9s' },
+  { letter: 'L', cx: 298, cy: 130, delay: '0.4s' },
+  { letter: 'Ç', cx: 214, cy: 170, delay: '0.8s' },
 ];
+
+const driftingLeaves = [
+  { x: 90, y: 70, delay: '0s' },
+  { x: 290, y: 55, delay: '2.1s' },
+  { x: 165, y: 40, delay: '4.2s' },
+];
+
+const heroKeys = ['T', 'Y', 'P', 'E', '·', 'Á', 'R', 'V', 'O', 'R', 'E'];
 ---
 
 <BaseLayout
   title="Início"
-  description="TypeSmooth-OpenWorld — Aprendizagem de digitação em português brasileiro com Jornada, Livros, Velocidade, Jardim de Glifos, Corrida, CodingLab e Estúdio."
+  description="TypeSmooth-OpenWorld — Aprendizagem de digitação em português brasileiro com tema verde pastel de árvores, frutos tipográficos animados e áreas dedicadas."
   activePath="/"
 >
-  <section class="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 mb-8">
-    <div class="max-w-3xl">
-      <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">
-        Aprendizagem de digitação em português brasileiro
-      </p>
-      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2 leading-tight">
-        Domine o teclado com precisão, ritmo e privacidade desde a primeira tecla.
-      </h1>
-      <p class="text-base text-slate-600 mt-3 max-w-2xl">
-        Pratique em 55 níveis progressivos, obras literárias, testes cronometrados, defesa de jardim por glifos, pistas de corrida e estúdio espacial — sem armazenar texto digitado ou keylogs.
-      </p>
-      <div class="mt-6 flex flex-wrap items-center gap-3">
-        <a
-          href="/jornada"
-          class="px-5 py-2.5 rounded-lg bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800 transition-colors"
-        >
-          Começar na Trilha 01
-        </a>
-        <a
-          href="/velocidade"
-          class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-colors"
-        >
-          Fazer Teste de Velocidade
-        </a>
+  <section class="relative overflow-hidden bg-[#fcfffd] border border-[#a7d6b5] rounded-2xl p-6 sm:p-8 mb-8 shadow-[0_4px_0_#b8e0c4]">
+    {/* Textura de veias botânicas sutil no fundo do herói */}
+    <div
+      class="pointer-events-none absolute inset-0 opacity-35"
+      style="background-image: radial-gradient(circle at 12% 18%, rgba(167, 224, 185, 0.45) 0%, transparent 45%), radial-gradient(circle at 88% 82%, rgba(159, 217, 177, 0.4) 0%, transparent 42%);"
+      aria-hidden="true"
+    />
+
+    <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7">
+        <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1c6b3f]">
+          <NavIcon name="tree-fruit" class="w-4 h-4" />
+          <span>Bosque Tipográfico em Português Brasileiro</span>
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-bold text-[#112d1e] mt-2 leading-tight">
+          Colha fluência no teclado onde cada letra floresce como fruto na árvore.
+        </h1>
+        <p class="text-base text-[#28533b] mt-3 max-w-2xl">
+          Explore áreas organizadas por abas — Jornada de 55 níveis, Livros, Teste de Velocidade, Guardiões do Viveiro, Type RPG Fight, Jardim de Glifos, Corrida, CodingLab e Estúdio — com teclas esculpidas, textura nítida e letras brancas de alto contraste.
+        </p>
+
+        {/* Teclas vivas sequenciais com letras brancas */}
+        <div class="mt-5 flex flex-wrap items-center gap-2" aria-label="Teclas temáticas do bosque">
+          {heroKeys.map((ch, idx) =>
+            ch === '·' ? (
+              <span class="px-1 text-[#1c6b3f] font-bold" aria-hidden="true">·</span>
+            ) : (
+              <span
+                class="keycap-letter w-8 h-8 text-xs"
+                style={`animation-delay: ${(idx * 0.18).toFixed(2)}s`}
+              >
+                {ch}
+              </span>
+            )
+          )}
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href="/jornada"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1c6b3f] text-white text-sm font-semibold hover:bg-[#145330] transition-colors shadow-[0_2px_0_#104226]"
+          >
+            <NavIcon name="keyboard" class="w-4 h-4" />
+            <span>Começar na Jornada</span>
+          </a>
+          <a
+            href="/canteiro"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#278552] text-white text-sm font-semibold hover:bg-[#1c6b3f] transition-colors shadow-[0_2px_0_#104226]"
+          >
+            <NavIcon name="shield-leaf" class="w-4 h-4" />
+            <span>Guardiões do Viveiro</span>
+          </a>
+          <a
+            href="/rpg"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#8ec7a1] bg-[#e2f3e6] text-[#112d1e] text-sm font-semibold hover:bg-[#d2ebd8] transition-colors"
+          >
+            <NavIcon name="sword" class="w-4 h-4 text-[#1c6b3f]" />
+            <span>Type RPG Fight</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Ilustração vetorial animada e nítida da Árvore com Letras como Frutos */}
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-full max-w-sm bg-[#e4f5e9] border border-[#a7d6b5] rounded-2xl p-4 shadow-[0_3px_0_#b8e0c4]">
+          <svg
+            viewBox="0 0 400 280"
+            shape-rendering="geometricPrecision"
+            class="w-full h-auto"
+            role="img"
+            aria-label="Árvore verde pastel animada com letras brancas representadas como frutos"
+          >
+            {/* Solo pastel texturizado */}
+            <ellipse cx="200" cy="256" rx="146" ry="17" fill="#bce3c7" />
+            <ellipse cx="200" cy="253" rx="110" ry="10" fill="#a8d8b6" />
+
+            {/* Tronco e galhos nítidos */}
+            <path
+              d="M184 254 C188 210 188 180 184 150 L216 150 C212 180 212 210 216 254 Z"
+              fill="#6a4933"
+            />
+            <path d="M196 168 L145 130 M204 162 L262 128 M200 155 L200 108" stroke="#6a4933" stroke-width="9" stroke-linecap="round" />
+
+            {/* Folhas caindo ao vento */}
+            {driftingLeaves.map((leaf) => (
+              <g class="animate-leaf-drift" style={`animation-delay: ${leaf.delay}`}>
+                <path
+                  d={`M ${leaf.x} ${leaf.y} Q ${leaf.x + 8} ${leaf.y - 6} ${leaf.x + 12} ${leaf.y + 2} Q ${leaf.x + 4} ${leaf.y + 8} ${leaf.x} ${leaf.y} Z`}
+                  fill="#67bd85"
+                />
+              </g>
+            ))}
+
+            {/* Copas verde pastel balançando suavemente */}
+            <g class="animate-tree-canopy">
+              <circle cx="136" cy="128" r="56" fill="#9bd9ae" />
+              <circle cx="264" cy="126" r="58" fill="#8fd2a3" />
+              <circle cx="200" cy="88" r="66" fill="#a7e2b9" />
+              <circle cx="170" cy="138" r="48" fill="#b4e8c4" />
+              <circle cx="235" cy="140" r="46" fill="#97d7aa" />
+
+              {/* Frutos como teclas/orbes verdes escuros com letras BRANCAS animadas */}
+              {treeFruits.map((f) => (
+                <g class="animate-fruit-bob" style={`animation-delay: ${f.delay}`}>
+                  <line x1={f.cx} y1={f.cy - 23} x2={f.cx} y2={f.cy - 18} stroke="#145130" stroke-width="2" />
+                  <circle cx={f.cx} cy={f.cy} r="17.5" fill="#186139" stroke="#ffffff" stroke-width="2.2" />
+                  <circle cx={f.cx - 5} cy={f.cy - 6} r="3.5" fill="rgba(255,255,255,0.22)" />
+                  <text
+                    x={f.cx}
+                    y={f.cy + 5}
+                    text-anchor="middle"
+                    fill="#ffffff"
+                    font-family="JetBrains Mono, monospace"
+                    font-size="14"
+                    font-weight="700"
+                  >
+                    {f.letter}
+                  </text>
+                </g>
+              ))}
+            </g>
+          </svg>
+          <p class="text-center text-xs font-semibold text-[#1e4d33] mt-1">
+            Árvore dos Frutos Tipográficos · Letras brancas nítidas
+          </p>
+        </div>
       </div>
     </div>
   </section>
 
   <HubOverview client:load />
 
-  <section aria-labelledby="modulos-titulo" class="mt-10">
-    <div class="flex items-baseline justify-between mb-5">
-      <h2 id="modulos-titulo" class="text-2xl font-bold text-slate-900">
-        Modos de Prática e Criação
-      </h2>
-      <span class="text-xs text-slate-500">9 áreas integradas</span>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      {modules.map((mod) => (
-        <article class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
-          <div>
-            <div class="text-xs text-slate-500">{mod.meta}</div>
-            <h3 class="text-lg font-bold text-slate-900 mt-1">{mod.title}</h3>
-            <p class="text-sm text-slate-600 mt-2">{mod.description}</p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-slate-100">
-            <a
-              href={mod.href}
-              class="text-sm font-semibold text-blue-700 hover:underline inline-flex items-center gap-1"
-            >
-              {mod.cta}
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+  <HomeAreaTabs client:load />
 </BaseLayout>

@@ -2,6 +2,7 @@ use chrono::Utc;
 use typesmooth_openworld_backend::{
     modules::{
         economy::COSMETIC_CATALOG,
+        progress::validate_rpg_reward_cap,
         race_ws::redact_event_for_recipient,
         security::{constant_time_eq, hash_session_token},
     },
@@ -49,6 +50,8 @@ fn session_token_hashing_is_deterministic_and_constant_time() {
 fn catalog_is_deterministic_and_contains_no_random_rewards() {
     assert!(COSMETIC_CATALOG.iter().any(|c| c.id == "chassis-brisa" && c.cost_crystals == 0));
     assert!(COSMETIC_CATALOG.iter().all(|c| !c.id.contains("loot")));
+    assert_eq!(validate_rpg_reward_cap(9999, 500), (150, 40));
+    assert_eq!(validate_rpg_reward_cap(-10, -5), (0, 0));
 }
 
 /// Testes HTTP/SQLx completos contra PostgreSQL e Redis locais.

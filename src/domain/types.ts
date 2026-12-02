@@ -10,6 +10,7 @@ export interface JourneyLevel {
   trackTitle: string;
   title: string;
   focusKeys: string[];
+  typingTip: string;
   targetWpm: number;
   minAccuracy: number;
   promptText: string;
@@ -53,6 +54,7 @@ export interface BookProgressRecord {
 
 export type SpeedDurationSec = 15 | 30 | 60 | 120;
 export type SpeedDifficulty = 'iniciante' | 'intermediario' | 'avancado' | 'codigo';
+export type KeyboardRowFocus = 'todas' | 'meio' | 'cima' | 'baixo' | 'numeros';
 
 export interface ReplaySample {
   elapsedMs: number;
@@ -192,3 +194,25 @@ export interface UserProfile {
   syncMode: SyncMode;
   revision: number;
 }
+
+export interface StageProgressRecord {
+  completedStages: string[];
+  bestScoreByStage: Record<string, number>;
+  highestStageIndex: number;
+}
+
+export interface GameSessionRecord {
+  id: string;
+  gameKey: 'nursery' | 'rpg' | 'garden';
+  stageOrChapterId: string;
+  difficulty: string;
+  outcome: 'victory' | 'gameover';
+  score: number;
+  wpm: number;
+  accuracy: number;
+  errors: number;
+  xpEarned: number;
+  crystalsEarned: number;
+  recordedAt: string;
+}
+

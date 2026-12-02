@@ -7,14 +7,17 @@
 }
 
 :root {
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --border-hairline: #e2e8f0;
-  --ink-primary: #0f172a;
-  --ink-secondary: #475569;
-  --accent-primary: #1d4ed8;
-  --accent-primary-hover: #1e40af;
+  --bg-canvas: #eaf7ee;
+  --bg-surface: #fcfffd;
+  --bg-subtle: #dcf0e1;
+  --border-hairline: #a7d6b5;
+  --ink-primary: #112d1e;
+  --ink-secondary: #28533b;
+  --accent-primary: #1c6b3f;
+  --accent-primary-hover: #145330;
+  --keycap-face: #1e6f43;
+  --keycap-lip: #104226;
+  --keycap-ink: #ffffff;
 }
 
 html,
@@ -23,10 +26,17 @@ body {
   padding: 0;
   min-height: 100%;
   background-color: var(--bg-canvas);
+  /* Textura botânica nítida: micropontos + trama sutil verde pastel */
+  background-image:
+    radial-gradient(rgba(30, 111, 67, 0.085) 1.1px, transparent 1.1px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.45) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(167, 214, 181, 0.14) 25%, transparent 25%);
+  background-size: 20px 20px, 40px 40px, 40px 40px;
   color: var(--ink-primary);
   font-family: var(--font-sans);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -39,6 +49,206 @@ h3,
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Superfície nítida com relevo tátil e transições suaves */
+.botanical-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 3px 0 #b8e0c4;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease;
+}
+
+.botanical-card:hover {
+  transform: translateY(-2px);
+  border-color: #6ab985;
+  box-shadow: 0 6px 0 #9fd3af;
+}
+
+.btn-smooth {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-smooth:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-smooth:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.progress-smooth {
+  transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease;
+}
+
+/* Tecla física como ícone com letra/ícone branco nítido */
+.keycap-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #278552 0%, var(--keycap-face) 100%);
+  color: var(--keycap-ink);
+  border: 1px solid #145130;
+  border-bottom-width: 3px;
+  border-bottom-color: var(--keycap-lip);
+  box-shadow: 0 2px 0 rgba(16, 66, 38, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-bottom-width 140ms ease;
+}
+
+a:hover .keycap-icon,
+button:hover .keycap-icon {
+  transform: translateY(-1px);
+}
+
+a:active .keycap-icon,
+button:active .keycap-icon {
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}
+
+.keycap-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #278552 0%, #195e38 100%);
+  color: #ffffff;
+  border: 1px solid #124528;
+  border-bottom-width: 3px;
+  border-radius: 0.5rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  box-shadow: 0 2px 0 rgba(16, 66, 38, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  animation: keycap-wave 3.6s ease-in-out infinite;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Animações nítidas da árvore, frutos, folhas e entrada suave da interface */
+@keyframes tree-sway {
+  0%, 100% {
+    transform: rotate(-1.1deg);
+  }
+  50% {
+    transform: rotate(1.1deg);
+  }
+}
+
+@keyframes fruit-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes leaf-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(26px, 56px, 0) rotate(38deg);
+    opacity: 0;
+  }
+}
+
+@keyframes keycap-wave {
+  0%, 72%, 100% {
+    transform: translateY(0px);
+  }
+  82% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tip-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes brain-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.035);
+    opacity: 1;
+  }
+}
+
+.animate-tree-canopy {
+  transform-origin: 200px 180px;
+  animation: tree-sway 5.5s ease-in-out infinite;
+}
+
+.animate-fruit-bob {
+  animation: fruit-bob 3.2s ease-in-out infinite;
+}
+
+.animate-leaf-drift {
+  animation: leaf-drift 6.5s linear infinite;
+}
+
+.animate-brain-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brain-pulse 3.6s ease-in-out infinite;
+}
+
+.animate-card-enter {
+  animation: card-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-enter {
+  animation: page-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tip-reveal {
+  animation: tip-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :focus-visible {

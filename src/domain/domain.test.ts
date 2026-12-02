@@ -242,3 +242,113 @@ test('Corrida: 5 mapas progressivos, bots simulados rotulados e nitro/poderes', 
   const stepped = stepRaceFrame([boosted, ...bots], RACE_MAPS[0], 0.05);
   assert.ok(stepped[0].distanceMeters > 0);
 });
+
+import {
+  NURSERY_STAGES,
+  computeNurseryMetrics,
+  createInitialNurseryState,
+  handleNurseryKey,
+  plantNurseryUnit,
+  removeNurseryUnit,
+  stepNurserySimulation,
+} from './nursery.ts';
+import {
+  RPG_CHAPTERS,
+  RPG_CLASSES,
+  resolveRpgSkillTurn,
+  unlockedSkillIdsForXp,
+} from './rpg.ts';
+
+test('Guardiões do Viveiro: cultivar unidade, colher orvalho, abater invasor por digitação e vitória', () => {
+  let state = createInitialNurseryState(NURSERY_STAGES[0].id, 'padrao', true);
+  const initialDew = state.dew;
+
+  const planted = plantNurseryUnit(state, 1, 2, 'broto_arqueiro');
+  assert.equal(planted.ok, true);
+  if (planted.ok) {
+    state = planted.state;
+    assert.equal(state.dew, initialDew - 75);
+  }
+
+  // Remover unidade devolve 50% do Orvalho Solar
+  const afterRemove = removeNurseryUnit(state, 1, 2);
+  assert.equal(afterRemove.dew, state.dew + 37);
+
+  // Colocar invasor simples e derrotar digitando palavra inteira
+  state = {
+    ...afterRemove,
+    invaders: [
+      {
+        id: 'inv-test',
+        kind: 'cupim_casca',
+        row: 0,
+        colX: 6.5,
+        speed: 0.4,
+        hp: 40,
+        maxHp: 40,
+        damagePerSec: 12,
+        word: 'sol',
+        typedPrefix: 0,
+        chillTimer: 0,
+        hitFlash: 0,
+        dyingTimer: null,
+      },
+    ],
+    spawnQueue: [],
+  };
+
+  state = handleNurseryKey(state, 's').state;
+  state = handleNurseryKey(state, 'o').state;
+  const killed = handleNurseryKey(state, 'l');
+  assert.equal(killed.event, 'kill');
+  assert.ok(killed.state.dew > afterRemove.dew);
+
+  const metrics = computeNurseryMetrics({ ...killed.state, elapsedMs: 12000 });
+  assert.ok(metrics.wpm > 0);
+  assert.equal(metrics.accuracy, 100);
+
+  // Última onda limpa leva à vitória determinística
+  const finalState = stepNurserySimulation(
+    { ...killed.state, hitstopTimer: 0, wave: killed.state.maxWaves, invaders: [], spawnQueue: [] },
+    0.05
+  );
+  assert.equal(finalState.phase, 'victory');
+});
+
+test('Type RPG Fight: precisão controla turno, bônus de velocidade <= +20% e quebra carga de chefe', () => {
+  assert.equal(RPG_CHAPTERS.length, 3);
+  const mago = RPG_CLASSES.mago;
+
+  // Iniciante devagar (12 WPM) com 100% precisão não é punido (speedBonusPct = 0, outcome = critico)
+  const beginnerPerfect = resolveRpgSkillTurn({
+    skill: mago.skills[0],
+    accuracy: 100,
+    wpm: 12,
+    enemyCharging: false,
+  });
+  assert.equal(beginnerPerfect.outcomeTier, 'critico');
+  assert.equal(beginnerPerfect.speedBonusPct, 0);
+  assert.equal(beginnerPerfect.damageDealt, Math.round(mago.skills[0].basePower * 1.3));
+
+  // Digitador muito rápido (140 WPM) recebe bônus estritamente limitado a +20%
+  const ultraFast = resolveRpgSkillTurn({
+    skill: mago.skills[0],
+    accuracy: 100,
+    wpm: 140,
+    enemyCharging: false,
+  });
+  assert.equal(ultraFast.speedBonusPct, 20);
+
+  // Habilidade desbloqueável com 60 XP quebra carga de chefe com >=80% de precisão
+  assert.equal(unlockedSkillIdsForXp('guerreiro', 0).length, 2);
+  assert.equal(unlockedSkillIdsForXp('guerreiro', 60).length, 3);
+
+  const breakTurn = resolveRpgSkillTurn({
+    skill: RPG_CLASSES.guerreiro.skills[2],
+    accuracy: 92,
+    wpm: 45,
+    enemyCharging: true,
+  });
+  assert.equal(breakTurn.brokeCharge, true);
+});
+

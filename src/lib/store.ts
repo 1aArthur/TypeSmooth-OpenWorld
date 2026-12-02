@@ -3,7 +3,9 @@ import type {
   BookProgressRecord,
   EconomyState,
   FriendRelation,
+  GameSessionRecord,
   JourneyCompletion,
+  StageProgressRecord,
   StudioProject,
   SyncMode,
   UserProfile,
@@ -16,6 +18,9 @@ import {
   purchaseCosmetic,
   settleEnergy,
 } from '../domain/economy.ts';
+import { GARDEN_STAGES } from '../domain/garden.ts';
+import { NURSERY_STAGES } from '../domain/nursery.ts';
+import { createInitialRpgProgress, type RpgProgressSnapshot } from '../domain/rpg.ts';
 import { createDefaultStudioProject } from '../domain/studio.ts';
 import { apiRequest, fetchServerSession } from './api.ts';
 
@@ -30,6 +35,19 @@ export interface AppPersistedSandbox {
   relations: FriendRelation[];
   speedBestWpm: number;
   raceBestScores: Array<{ mapId: string; wpm: number; rank: number; isBotMatch: boolean }>;
+  nurseryBestScore: number;
+  gardenProgress: StageProgressRecord;
+  nurseryProgress: StageProgressRecord;
+  rpgProgress: RpgProgressSnapshot;
+  gameMetricsHistory: GameSessionRecord[];
+}
+
+function defaultStageProgress(): StageProgressRecord {
+  return {
+    completedStages: [],
+    bestScoreByStage: {},
+    highestStageIndex: 0,
+  };
 }
 
 function defaultSandbox(nowMs = Date.now()): AppPersistedSandbox {
@@ -75,6 +93,11 @@ function defaultSandbox(nowMs = Date.now()): AppPersistedSandbox {
     ],
     speedBestWpm: 0,
     raceBestScores: [],
+    nurseryBestScore: 0,
+    gardenProgress: defaultStageProgress(),
+    nurseryProgress: defaultStageProgress(),
+    rpgProgress: createInitialRpgProgress(),
+    gameMetricsHistory: [],
   };
 }
 
@@ -100,6 +123,29 @@ export function loadLocalState(): AppPersistedSandbox {
         ageTierVerified: false,
       },
       economy: settleEnergy({ ...base.economy, ...parsed.economy }, now),
+      gardenProgress: {
+        ...base.gardenProgress,
+        ...parsed.gardenProgress,
+        completedStages: Array.isArray(parsed.gardenProgress?.completedStages)
+          ? parsed.gardenProgress.completedStages
+          : [],
+        bestScoreByStage: parsed.gardenProgress?.bestScoreByStage ?? {},
+      },
+      nurseryProgress: {
+        ...base.nurseryProgress,
+        ...parsed.nurseryProgress,
+        completedStages: Array.isArray(parsed.nurseryProgress?.completedStages)
+          ? parsed.nurseryProgress.completedStages
+          : [],
+        bestScoreByStage: parsed.nurseryProgress?.bestScoreByStage ?? {},
+      },
+      rpgProgress: {
+        ...base.rpgProgress,
+        ...parsed.rpgProgress,
+      },
+      gameMetricsHistory: Array.isArray(parsed.gameMetricsHistory)
+        ? parsed.gameMetricsHistory.slice(0, 25)
+        : [],
     };
     return merged;
   } catch {
@@ -132,6 +178,16 @@ export async function syncWithBackendOrSandbox(): Promise<{
     };
   }
 
+  let serverRpg = local.rpgProgress;
+  try {
+    const fetchedRpg = await apiRequest<RpgProgressSnapshot>('/rpg/progress', { method: 'GET' });
+    if (fetchedRpg && typeof fetchedRpg.revision === 'number') {
+      serverRpg = fetchedRpg;
+    }
+  } catch {
+    // keep local fallback if user has not initialized server RPG record yet
+  }
+
   const synced: AppPersistedSandbox = {
     ...local,
     profile: {
@@ -150,6 +206,7 @@ export async function syncWithBackendOrSandbox(): Promise<{
       equippedCosmetics: server.economy.equippedCosmetics,
       revision: server.economy.revision,
     },
+    rpgProgress: serverRpg,
   };
   return {
     state: synced,
@@ -217,6 +274,164 @@ export function recordJourneyCompletion(
   };
 }
 
+export function saveRpgProgressToState(
+  current: AppPersistedSandbox,
+  nextRpg: RpgProgressSnapshot,
+  reward?: { xp: number; crystals: number; wpm: number; accuracy: number }
+): { next: AppPersistedSandbox; grantedXp: number; grantedCrystals: number } {
+  const settled = settleEnergy(current.economy, Date.now());
+  const applied =
+    reward && (reward.xp > 0 || reward.crystals > 0)
+      ? applyValidatedReward(settled, reward.xp, reward.crystals)
+      : { state: settled, grantedXp: 0, grantedCrystals: 0 };
+
+  const next: AppPersistedSandbox = {
+    ...current,
+    economy: applied.state,
+    rpgProgress: {
+      ...nextRpg,
+      revision: nextRpg.revision + 1,
+    },
+  };
+  saveLocalState(next);
+
+  if (current.profile.syncMode === 'server') {
+    void apiRequest('/rpg/progress', {
+      method: 'PUT',
+      body: {
+        selectedClass: nextRpg.selectedClass,
+        difficulty: nextRpg.difficulty,
+        chapterIndex: nextRpg.chapterIndex,
+        areaIndex: nextRpg.areaIndex,
+        xpTotal: nextRpg.xpTotal,
+        unlockedSkills: nextRpg.unlockedSkills,
+        completedQuests: nextRpg.completedQuests,
+        defeatedBosses: nextRpg.defeatedBosses,
+        bestWpm: Math.max(nextRpg.bestWpm, reward?.wpm ?? 0),
+        bestAccuracy: Math.max(nextRpg.bestAccuracy, reward?.accuracy ?? 0),
+        rewardClaimXp: reward?.xp ?? 0,
+        rewardClaimCrystals: reward?.crystals ?? 0,
+        expectedRevision: current.rpgProgress.revision,
+      },
+    }).catch(() => {});
+  }
+
+  return {
+    next,
+    grantedXp: applied.grantedXp,
+    grantedCrystals: applied.grantedCrystals,
+  };
+}
+
+export function recordGameSessionResult(
+  current: AppPersistedSandbox,
+  input: {
+    gameKey: 'nursery' | 'rpg' | 'garden';
+    stageOrChapterId: string;
+    difficulty: string;
+    outcome: 'victory' | 'gameover';
+    score: number;
+    wpm: number;
+    accuracy: number;
+    errors: number;
+    rewardXp: number;
+    rewardCrystals: number;
+  }
+): { next: AppPersistedSandbox; grantedXp: number; grantedCrystals: number } {
+  const settled = settleEnergy(current.economy, Date.now());
+  const won = input.outcome === 'victory';
+  const applied = won
+    ? applyValidatedReward(settled, input.rewardXp, input.rewardCrystals)
+    : { state: settled, grantedXp: 0, grantedCrystals: 0 };
+
+  const entry: GameSessionRecord = {
+    id: `gs-${Date.now()}`,
+    gameKey: input.gameKey,
+    stageOrChapterId: input.stageOrChapterId,
+    difficulty: input.difficulty,
+    outcome: input.outcome,
+    score: input.score,
+    wpm: input.wpm,
+    accuracy: input.accuracy,
+    errors: input.errors,
+    xpEarned: applied.grantedXp,
+    crystalsEarned: applied.grantedCrystals,
+    recordedAt: new Date().toISOString(),
+  };
+
+  const nextGardenProgress = (() => {
+    if (input.gameKey !== 'garden') return current.gardenProgress;
+    const prevBest = current.gardenProgress.bestScoreByStage[input.stageOrChapterId] ?? 0;
+    const stageIdx = GARDEN_STAGES.findIndex((s) => s.id === input.stageOrChapterId);
+    const completedSet = new Set(current.gardenProgress.completedStages);
+    if (won) completedSet.add(input.stageOrChapterId);
+    return {
+      completedStages: Array.from(completedSet),
+      bestScoreByStage: {
+        ...current.gardenProgress.bestScoreByStage,
+        [input.stageOrChapterId]: Math.max(prevBest, input.score),
+      },
+      highestStageIndex: won
+        ? Math.max(current.gardenProgress.highestStageIndex, stageIdx + 1)
+        : current.gardenProgress.highestStageIndex,
+    };
+  })();
+
+  const nextNurseryProgress = (() => {
+    if (input.gameKey !== 'nursery') return current.nurseryProgress;
+    const prevBest = current.nurseryProgress.bestScoreByStage[input.stageOrChapterId] ?? 0;
+    const stageIdx = NURSERY_STAGES.findIndex((s) => s.id === input.stageOrChapterId);
+    const completedSet = new Set(current.nurseryProgress.completedStages);
+    if (won) completedSet.add(input.stageOrChapterId);
+    return {
+      completedStages: Array.from(completedSet),
+      bestScoreByStage: {
+        ...current.nurseryProgress.bestScoreByStage,
+        [input.stageOrChapterId]: Math.max(prevBest, input.score),
+      },
+      highestStageIndex: won
+        ? Math.max(current.nurseryProgress.highestStageIndex, stageIdx + 1)
+        : current.nurseryProgress.highestStageIndex,
+    };
+  })();
+
+  const next: AppPersistedSandbox = {
+    ...current,
+    economy: applied.state,
+    nurseryBestScore:
+      input.gameKey === 'nursery'
+        ? Math.max(current.nurseryBestScore, input.score)
+        : current.nurseryBestScore,
+    gardenProgress: nextGardenProgress,
+    nurseryProgress: nextNurseryProgress,
+    gameMetricsHistory: [entry, ...current.gameMetricsHistory].slice(0, 20),
+  };
+  saveLocalState(next);
+
+  if (current.profile.syncMode === 'server') {
+    void apiRequest('/games/sessions', {
+      method: 'POST',
+      body: {
+        gameKey: input.gameKey,
+        stageOrChapterId: input.stageOrChapterId,
+        difficulty: input.difficulty,
+        outcome: input.outcome,
+        score: input.score,
+        wpm: input.wpm,
+        accuracy: input.accuracy,
+        errors: input.errors,
+        expectedRevision: current.economy.revision,
+      },
+    }).catch(() => {});
+  }
+
+  return {
+    next,
+    grantedXp: applied.grantedXp,
+    grantedCrystals: applied.grantedCrystals,
+  };
+}
+
 export function triggerManualBoost(
   current: AppPersistedSandbox
 ): { ok: true; next: AppPersistedSandbox } | { ok: false; reason: string } {
@@ -270,3 +485,4 @@ export function updateProfileFields(
   saveLocalState(next);
   return next;
 }
+

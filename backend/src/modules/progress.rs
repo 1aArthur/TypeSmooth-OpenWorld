@@ -528,3 +528,361 @@ pub async fn upsert_studio_project(
 
     Ok(json_with_status(StatusCode::OK, dto))
 }
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RpgProgressUpsertRequest {
+    pub selected_class: String,
+    pub difficulty: String,
+    pub chapter_index: i32,
+    pub area_index: i32,
+    pub xp_total: i32,
+    pub unlocked_skills: Vec<String>,
+    pub completed_quests: Vec<String>,
+    pub defeated_bosses: Vec<String>,
+    pub best_wpm: i32,
+    pub best_accuracy: i32,
+    pub reward_claim_xp: i64,
+    pub reward_claim_crystals: i64,
+    pub expected_revision: i64,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RpgProgressDto {
+    pub selected_class: String,
+    pub difficulty: String,
+    pub chapter_index: i32,
+    pub area_index: i32,
+    pub xp_total: i32,
+    pub unlocked_skills: Vec<String>,
+    pub completed_quests: Vec<String>,
+    pub defeated_bosses: Vec<String>,
+    pub best_wpm: i32,
+    pub best_accuracy: i32,
+    pub revision: i64,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct GameSessionRequest {
+    pub game_key: String,
+    pub stage_or_chapter_id: String,
+    pub difficulty: String,
+    pub outcome: String,
+    pub score: i32,
+    pub wpm: i32,
+    pub accuracy: i32,
+    pub errors: i32,
+    pub expected_revision: i64,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameSessionResponse {
+    pub id: Uuid,
+    pub game_key: String,
+    pub outcome: String,
+    pub granted_xp: i64,
+    pub granted_crystals: i64,
+    pub economy: EconomySnapshot,
+}
+
+pub fn validate_rpg_reward_cap(xp: i64, crystals: i64) -> (i64, i64) {
+    (xp.clamp(0, 150), crystals.clamp(0, 40))
+}
+
+pub async fn get_rpg_progress(
+    State(state): State<AppState>,
+    auth: AuthUser,
+) -> Result<Json<RpgProgressDto>, AppError> {
+    let row = sqlx::query_as::<
+        _,
+        (
+            String,
+            String,
+            i32,
+            i32,
+            i32,
+            Vec<String>,
+            Vec<String>,
+            Vec<String>,
+            i32,
+            i32,
+            i64,
+        ),
+    >(
+        r#"
+        SELECT selected_class, difficulty, chapter_index, area_index, xp_total,
+               unlocked_skills, completed_quests, defeated_bosses, best_wpm, best_accuracy, revision
+        FROM rpg_progress
+        WHERE user_id = $1
+        "#,
+    )
+    .bind(auth.user_id)
+    .fetch_optional(&state.db)
+    .await?;
+
+    let dto = match row {
+        Some(r) => RpgProgressDto {
+            selected_class: r.0,
+            difficulty: r.1,
+            chapter_index: r.2,
+            area_index: r.3,
+            xp_total: r.4,
+            unlocked_skills: r.5,
+            completed_quests: r.6,
+            defeated_bosses: r.7,
+            best_wpm: r.8,
+            best_accuracy: r.9,
+            revision: r.10,
+        },
+        None => RpgProgressDto {
+            selected_class: "guerreiro".to_string(),
+            difficulty: "aventura".to_string(),
+            chapter_index: 0,
+            area_index: 0,
+            xp_total: 0,
+            unlocked_skills: vec![
+                "guerreiro-corte".to_string(),
+                "guerreiro-escudo".to_string(),
+            ],
+            completed_quests: vec![],
+            defeated_bosses: vec![],
+            best_wpm: 0,
+            best_accuracy: 0,
+            revision: 1,
+        },
+    };
+
+    Ok(Json(dto))
+}
+
+pub async fn upsert_rpg_progress(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    auth: AuthUser,
+    Json(body): Json<RpgProgressUpsertRequest>,
+) -> Result<(StatusCode, Json<RpgProgressDto>), AppError> {
+    verify_csrf(&headers, &auth, &state.config.allowed_origins)?;
+    enforce_rate_limit(&state, "rpg", &auth.user_id.to_string(), 40, 60).await?;
+    let key_hash = extract_idempotency_key_hash(&headers)?;
+
+    if !matches!(body.selected_class.as_str(), "guerreiro" | "mago" | "arqueiro") {
+        return Err(AppError::BadRequest("Classe de RPG inválida."));
+    }
+    if !matches!(body.difficulty.as_str(), "acessivel" | "aventura" | "heroico") {
+        return Err(AppError::BadRequest("Dificuldade de RPG inválida."));
+    }
+    if !(0..=10).contains(&body.chapter_index)
+        || !(0..=10).contains(&body.area_index)
+        || !(0..=300).contains(&body.best_wpm)
+        || !(0..=100).contains(&body.best_accuracy)
+        || body.xp_total < 0
+    {
+        return Err(AppError::BadRequest("Parâmetros de progresso do RPG inválidos."));
+    }
+
+    let endpoint = "/rpg/progress";
+    let mut tx = state.db.begin().await?;
+    if let Some((status, cached)) =
+        lookup_idempotent_response::<RpgProgressDto>(&mut tx, auth.user_id, endpoint, &key_hash)
+            .await?
+    {
+        tx.commit().await?;
+        return Ok(json_with_status(status, cached));
+    }
+
+    let existing_rev: Option<i64> =
+        sqlx::query_scalar("SELECT revision FROM rpg_progress WHERE user_id = $1 FOR UPDATE")
+            .bind(auth.user_id)
+            .fetch_optional(&mut **tx)
+            .await?;
+
+    if let Some(rev) = existing_rev {
+        if rev != body.expected_revision {
+            return Err(AppError::Conflict);
+        }
+    }
+
+    let (cap_xp, cap_crystals) =
+        validate_rpg_reward_cap(body.reward_claim_xp, body.reward_claim_crystals);
+    if cap_xp > 0 || cap_crystals > 0 {
+        settle_energy_in_tx(&mut tx, auth.user_id).await?;
+        apply_validated_reward_in_tx(&mut tx, auth.user_id, cap_xp, cap_crystals).await?;
+    }
+
+    let next_rev: i64 = sqlx::query_scalar(
+        r#"
+        INSERT INTO rpg_progress (
+            user_id, selected_class, difficulty, chapter_index, area_index,
+            xp_total, unlocked_skills, completed_quests, defeated_bosses, best_wpm, best_accuracy
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+        ON CONFLICT (user_id) DO UPDATE
+        SET selected_class = EXCLUDED.selected_class,
+            difficulty = EXCLUDED.difficulty,
+            chapter_index = EXCLUDED.chapter_index,
+            area_index = EXCLUDED.area_index,
+            xp_total = GREATEST(rpg_progress.xp_total, EXCLUDED.xp_total),
+            unlocked_skills = EXCLUDED.unlocked_skills,
+            completed_quests = EXCLUDED.completed_quests,
+            defeated_bosses = EXCLUDED.defeated_bosses,
+            best_wpm = GREATEST(rpg_progress.best_wpm, EXCLUDED.best_wpm),
+            best_accuracy = GREATEST(rpg_progress.best_accuracy, EXCLUDED.best_accuracy),
+            revision = rpg_progress.revision + 1,
+            updated_at = NOW()
+        RETURNING revision
+        "#,
+    )
+    .bind(auth.user_id)
+    .bind(&body.selected_class)
+    .bind(&body.difficulty)
+    .bind(body.chapter_index)
+    .bind(body.area_index)
+    .bind(body.xp_total)
+    .bind(&body.unlocked_skills)
+    .bind(&body.completed_quests)
+    .bind(&body.defeated_bosses)
+    .bind(body.best_wpm)
+    .bind(body.best_accuracy)
+    .fetch_one(&mut **tx)
+    .await?;
+
+    let dto = RpgProgressDto {
+        selected_class: body.selected_class,
+        difficulty: body.difficulty,
+        chapter_index: body.chapter_index,
+        area_index: body.area_index,
+        xp_total: body.xp_total,
+        unlocked_skills: body.unlocked_skills,
+        completed_quests: body.completed_quests,
+        defeated_bosses: body.defeated_bosses,
+        best_wpm: body.best_wpm,
+        best_accuracy: body.best_accuracy,
+        revision: next_rev,
+    };
+
+    save_idempotent_response(&mut tx, auth.user_id, endpoint, &key_hash, StatusCode::OK, &dto)
+        .await?;
+    tx.commit().await?;
+
+    Ok(json_with_status(StatusCode::OK, dto))
+}
+
+pub async fn record_game_session(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    auth: AuthUser,
+    Json(body): Json<GameSessionRequest>,
+) -> Result<(StatusCode, Json<GameSessionResponse>), AppError> {
+    verify_csrf(&headers, &auth, &state.config.allowed_origins)?;
+    enforce_rate_limit(&state, "games", &auth.user_id.to_string(), 30, 60).await?;
+    let key_hash = extract_idempotency_key_hash(&headers)?;
+
+    if !matches!(body.game_key.as_str(), "nursery" | "rpg" | "garden") {
+        return Err(AppError::BadRequest("Identificador de jogo inválido."));
+    }
+    if !matches!(body.outcome.as_str(), "victory" | "gameover") {
+        return Err(AppError::BadRequest("Resultado de partida inválido."));
+    }
+    if body.stage_or_chapter_id.trim().is_empty()
+        || body.stage_or_chapter_id.len() > 64
+        || !(0..=300).contains(&body.wpm)
+        || !(0..=100).contains(&body.accuracy)
+        || body.errors < 0
+        || body.score < 0
+    {
+        return Err(AppError::BadRequest("Métricas de sessão inválidas."));
+    }
+
+    let endpoint = "/games/sessions";
+    let mut tx = state.db.begin().await?;
+    if let Some((status, cached)) =
+        lookup_idempotent_response::<GameSessionResponse>(&mut tx, auth.user_id, endpoint, &key_hash)
+            .await?
+    {
+        tx.commit().await?;
+        return Ok(json_with_status(status, cached));
+    }
+
+    settle_energy_in_tx(&mut tx, auth.user_id).await?;
+    let current_rev: i64 = sqlx::query_scalar(
+        "SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
+    )
+    .bind(auth.user_id)
+    .fetch_one(&mut **tx)
+    .await?;
+
+    if current_rev != body.expected_revision {
+        return Err(AppError::Conflict);
+    }
+
+    let (base_xp, base_crystals) = if body.outcome == "victory" && body.game_key == "nursery" {
+        (65, 16)
+    } else if body.outcome == "victory" && body.game_key == "garden" {
+        (45, 12)
+    } else {
+        (0, 0)
+    };
+
+    let (granted_xp, granted_crystals) = if base_xp > 0 || base_crystals > 0 {
+        apply_validated_reward_in_tx(&mut tx, auth.user_id, base_xp, base_crystals).await?
+    } else {
+        sqlx::query(
+            "UPDATE player_economy SET revision = revision + 1, updated_at = NOW() WHERE user_id = $1",
+        )
+        .bind(auth.user_id)
+        .execute(&mut **tx)
+        .await?;
+        (0, 0)
+    };
+
+    let id: Uuid = sqlx::query_scalar(
+        r#"
+        INSERT INTO game_session_metrics (
+            user_id, game_key, stage_or_chapter_id, difficulty, outcome,
+            score, wpm, accuracy, errors, granted_xp, granted_crystals
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+        RETURNING id
+        "#,
+    )
+    .bind(auth.user_id)
+    .bind(&body.game_key)
+    .bind(&body.stage_or_chapter_id)
+    .bind(&body.difficulty)
+    .bind(&body.outcome)
+    .bind(body.score)
+    .bind(body.wpm)
+    .bind(body.accuracy)
+    .bind(body.errors)
+    .bind(granted_xp)
+    .bind(granted_crystals)
+    .fetch_one(&mut **tx)
+    .await?;
+
+    let economy = load_economy_snapshot(&mut tx, auth.user_id).await?;
+    let response = GameSessionResponse {
+        id,
+        game_key: body.game_key,
+        outcome: body.outcome,
+        granted_xp,
+        granted_crystals,
+        economy,
+    };
+
+    save_idempotent_response(
+        &mut tx,
+        auth.user_id,
+        endpoint,
+        &key_hash,
+        StatusCode::CREATED,
+        &response,
+    )
+    .await?;
+    tx.commit().await?;
+
+    Ok(json_with_status(StatusCode::CREATED, response))
+}
+

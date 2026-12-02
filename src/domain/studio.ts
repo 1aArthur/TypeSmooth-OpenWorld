@@ -65,7 +65,7 @@ export function createDefaultStudioProject(): StudioProject {
         x: -1.8,
         y: 0,
         z: -1.2,
-        color: '#1d4ed8',
+        color: '#1c6b3f',
         scale: 1.0,
       },
       {

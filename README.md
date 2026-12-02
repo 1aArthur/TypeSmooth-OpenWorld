@@ -1,6 +1,6 @@
 # TypeSmooth-OpenWorld
 
-Aplicação web em **português brasileiro (`pt-BR`)** para aprendizagem e prática de digitação, com **Jornada de 55 níveis**, **Livros**, **Teste de Velocidade**, **Jardim de Glifos** (tower defense original solo), **Corrida** com cinco mapas e bots simulados claramente identificados, **CodingLab**, **Estúdio 2D/2.5D/3D** (com preview 3D lazy em Three.js), **Social** e **Catálogo Determinístico**.
+Aplicação web em **português brasileiro (`pt-BR`)** para aprendizagem e prática de digitação com tema visual **verde pastel de árvores e frutos tipográficos**, teclas esculpidas por área e abas dedicadas: **Jornada de 55 níveis**, **Livros**, **Teste de Velocidade**, **Guardiões do Viveiro** (`/canteiro`, defesa de trilhas original), **Type RPG Fight** (`/rpg`, RPG solo por turnos), **Jardim de Glifos**, **Corrida** com cinco mapas e bots simulados claramente identificados, **CodingLab**, **Estúdio 2D/2.5D/3D** (com preview 3D lazy em Three.js), **Social** e **Catálogo Determinístico**.
 
 ## Stack
 
@@ -10,11 +10,11 @@ Aplicação web em **português brasileiro (`pt-BR`)** para aprendizagem e prát
 
 ## Estrutura Principal
 
-- `src/domain/`: regras puras determinísticas (Jornada, digitação, economia, privacidade/menores, Jardim, Corrida, Estúdio, CodingLab, Livros) e testes (`src/domain/domain.test.ts`).
-- `src/pages/`: rotas Astro (`/`, `/jornada`, `/livros`, `/velocidade`, `/jardim`, `/corrida`, `/estudio`, `/codinglab`, `/social`, `/loja`).
-- `src/components/`: ilhas interativas Solid.js 2.0.
+- `src/domain/`: regras puras determinísticas (Jornada, digitação, economia, privacidade/menores, Viveiro `/canteiro`, Type RPG Fight `/rpg`, Jardim, Corrida, Estúdio, CodingLab, Livros) e testes (`src/domain/domain.test.ts`).
+- `src/pages/`: rotas Astro (`/`, `/jornada`, `/livros`, `/velocidade`, `/canteiro`, `/rpg`, `/jardim`, `/corrida`, `/estudio`, `/codinglab`, `/social`, `/loja`).
+- `src/components/`: ilhas interativas Solid.js 2.0 e ícones SVG em tecla (`Icons.tsx`, `NavIcon.astro`, `HomeAreaTabs.tsx`, `NurseryApp.tsx`, `RpgApp.tsx`).
 - `src/lib/`: cliente HTTP seguro (`api.ts`), separação explícita entre estado de demonstração local e saldo/posse oficial da conta (`store.ts`), e cena Three.js lazy (`studio3d.ts`).
-- `backend/`: monólito modular Rust + migrations PostgreSQL (`backend/migrations/0001_initial_schema.sql`) + testes (`backend/tests/integration_tests.rs`).
+- `backend/`: monólito modular Rust + migrations PostgreSQL (`backend/migrations/0001_initial_schema.sql`, `0002_games_and_rpg.sql`) + testes (`backend/tests/integration_tests.rs`).
 - `docs/ARCHITECTURE.md`: contratos, fluxos de segurança/privacidade e checklist de produção.
 
 ## Configuração Local

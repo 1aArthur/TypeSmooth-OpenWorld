@@ -21,14 +21,14 @@ function buildCompositeBlockMesh(block: StudioBlock): THREE.Group {
     metalness: 0.25,
   });
   const baseMat = new THREE.MeshStandardMaterial({
-    color: '#334155',
+    color: '#254a36',
     roughness: 0.72,
     metalness: 0.1,
   });
   const trimMat = new THREE.MeshStandardMaterial({
-    color: '#e2e8f0',
+    color: '#eaf7ee',
     roughness: 0.22,
-    metalness: 0.75,
+    metalness: 0.65,
   });
 
   if (block.kind === 'torre') {
@@ -131,8 +131,8 @@ export function mountLazyStudio3D(
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#e2e8f0');
-  scene.fog = new THREE.Fog('#e2e8f0', 10, 26);
+  scene.background = new THREE.Color('#e3f4e8');
+  scene.fog = new THREE.Fog('#e3f4e8', 10, 26);
 
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -142,10 +142,10 @@ export function mountLazyStudio3D(
   camera.position.set(4.5, 3.6, 5.2);
   camera.lookAt(0, 0.5, -0.5);
 
-  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x475569, 0.85);
+  const hemi = new THREE.HemisphereLight(0xd5ecd9, 0x2f5a40, 0.85);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.0);
+  const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
   keyLight.position.set(5, 8, 4);
   keyLight.castShadow = !isSoftwareGl;
   keyLight.shadow.bias = -0.0005;
@@ -154,7 +154,7 @@ export function mountLazyStudio3D(
 
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(14, 48),
-    new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.9, metalness: 0.0 })
+    new THREE.MeshStandardMaterial({ color: '#bedec6', roughness: 0.9, metalness: 0.0 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;

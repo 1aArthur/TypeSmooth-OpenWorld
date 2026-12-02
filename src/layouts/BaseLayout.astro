@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import NavIcon, { type NavIconName } from '../components/NavIcon.astro';
 
 interface Props {
   title: string;
@@ -9,16 +10,25 @@ interface Props {
 
 const {
   title,
-  description = 'TypeSmooth-OpenWorld — Plataforma de aprendizagem de digitação em português brasileiro.',
+  description = 'TypeSmooth-OpenWorld — Plataforma de aprendizagem de digitação em português brasileiro com tema verde pastel de árvores e frutos tipográficos.',
   activePath = '/',
 } = Astro.props;
 
-const navLinks = [
-  { href: '/jornada', label: 'Jornada' },
-  { href: '/livros', label: 'Livros' },
-  { href: '/velocidade', label: 'Velocidade' },
-  { href: '/jardim', label: 'Jardim' },
-  { href: '/corrida', label: 'Corrida' },
+const navLinks: Array<{ href: string; label: string; icon: NavIconName }> = [
+  { href: '/jornada', label: 'Jornada', icon: 'keyboard' },
+  { href: '/livros', label: 'Livros', icon: 'book' },
+  { href: '/velocidade', label: 'Velocidade', icon: 'gauge' },
+  { href: '/canteiro', label: 'Viveiro', icon: 'shield-leaf' },
+  { href: '/jardim', label: 'Jardim', icon: 'sprout' },
+  { href: '/rpg', label: 'RPG', icon: 'sword' },
+  { href: '/corrida', label: 'Corrida', icon: 'car' },
+];
+
+const secondaryLinks: Array<{ href: string; label: string; icon: NavIconName }> = [
+  { href: '/codinglab', label: 'CodingLab', icon: 'code' },
+  { href: '/estudio', label: 'Estúdio 2D/2.5D/3D', icon: 'cube' },
+  { href: '/loja', label: 'Loja e Energia', icon: 'gem' },
+  { href: '/social', label: 'Amizades e Segurança', icon: 'users' },
 ];
 ---
 
@@ -35,40 +45,42 @@ const navLinks = [
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <body class="bg-[#ebf7ee] text-[#133121] min-h-screen flex flex-col">
     <a
       href="#conteudo-principal"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-700 focus:text-white focus:rounded-md focus:text-sm focus:font-semibold"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#1e6b40] focus:text-white focus:rounded-md focus:text-sm focus:font-semibold"
     >
       Ir para o conteúdo principal
     </a>
 
-    <header class="border-b border-slate-200 bg-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+    <header class="border-b border-[#b6dfc2] bg-[#f7fcf8]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-6">
         <a
           href="/"
-          class="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 hover:text-blue-700 transition-colors"
+          class="inline-flex items-center gap-2 sm:gap-2.5 font-display text-sm sm:text-lg font-bold tracking-tight text-[#133121] whitespace-nowrap shrink-0 hover:text-[#1e6b40] transition-colors"
         >
-          TypeSmooth-OpenWorld
+          <NavIcon name="tree-fruit" keycap size="md" />
+          <span>TypeSmooth-OpenWorld</span>
         </a>
 
-        <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-6">
+        <nav aria-label="Áreas principais" class="hidden lg:flex items-center gap-4">
           {navLinks.map((item) => (
             <a
               href={item.href}
               aria-current={activePath === item.href ? 'page' : undefined}
               class:list={[
-                'text-sm font-medium whitespace-nowrap shrink-0 transition-colors py-1',
+                'inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors py-1.5 px-2 rounded-lg',
                 activePath === item.href
-                  ? 'text-blue-700 border-b-2 border-blue-700'
-                  : 'text-slate-600 hover:text-slate-900',
+                  ? 'bg-[#1e6b40] text-white'
+                  : 'text-[#234d36] hover:bg-[#dcf0e1]',
               ]}
             >
-              {item.label}
+              <NavIcon name={item.icon} keycap size="xs" />
+              <span>{item.label}</span>
             </a>
           ))}
         </nav>
@@ -76,63 +88,47 @@ const navLinks = [
         <div class="flex items-center shrink-0">
           <a
             href="/social"
-            class="px-4 py-2 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+            class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-[#1e6b40] rounded-lg hover:bg-[#165432] transition-colors whitespace-nowrap shrink-0"
           >
-            Perfil e Conta
+            <NavIcon name="users" class="w-4 h-4 shrink-0" />
+            <span class="sm:hidden">Conta</span>
+            <span class="hidden sm:inline">Perfil e Conta</span>
           </a>
         </div>
       </div>
 
       <nav
-        aria-label="Atalhos secundários e dispositivos móveis"
-        class="border-t border-slate-100 bg-slate-50/70"
+        aria-label="Abas de áreas especializadas e acesso rápido"
+        class="border-t border-[#cbe8d3] bg-[#e2f3e6]"
       >
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-600">
-          <a href="/jornada" class="md:hidden hover:text-slate-900 whitespace-nowrap shrink-0">Jornada</a>
-          <a href="/livros" class="md:hidden hover:text-slate-900 whitespace-nowrap shrink-0">Livros</a>
-          <a href="/velocidade" class="md:hidden hover:text-slate-900 whitespace-nowrap shrink-0">Velocidade</a>
-          <a href="/jardim" class="md:hidden hover:text-slate-900 whitespace-nowrap shrink-0">Jardim</a>
-          <a href="/corrida" class="md:hidden hover:text-slate-900 whitespace-nowrap shrink-0">Corrida</a>
-          <a
-            href="/codinglab"
-            aria-current={activePath === '/codinglab' ? 'page' : undefined}
-            class:list={[
-              'whitespace-nowrap shrink-0 hover:text-slate-900',
-              activePath === '/codinglab' ? 'text-blue-700 font-semibold' : '',
-            ]}
-          >
-            CodingLab
-          </a>
-          <a
-            href="/estudio"
-            aria-current={activePath === '/estudio' ? 'page' : undefined}
-            class:list={[
-              'whitespace-nowrap shrink-0 hover:text-slate-900',
-              activePath === '/estudio' ? 'text-blue-700 font-semibold' : '',
-            ]}
-          >
-            Estúdio 2D/2.5D/3D
-          </a>
-          <a
-            href="/loja"
-            aria-current={activePath === '/loja' ? 'page' : undefined}
-            class:list={[
-              'whitespace-nowrap shrink-0 hover:text-slate-900',
-              activePath === '/loja' ? 'text-blue-700 font-semibold' : '',
-            ]}
-          >
-            Loja e Energia
-          </a>
-          <a
-            href="/social"
-            aria-current={activePath === '/social' ? 'page' : undefined}
-            class:list={[
-              'whitespace-nowrap shrink-0 hover:text-slate-900',
-              activePath === '/social' ? 'text-blue-700 font-semibold' : '',
-            ]}
-          >
-            Amizades e Segurança
-          </a>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#234d36]">
+          {navLinks.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                'lg:hidden inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2 py-1 rounded-md',
+                activePath === item.href ? 'bg-[#1e6b40] text-white' : 'hover:bg-[#d2ebd8]',
+              ]}
+            >
+              <NavIcon name={item.icon} keycap size="xs" />
+              <span>{item.label}</span>
+            </a>
+          ))}
+          {secondaryLinks.map((item) => (
+            <a
+              href={item.href}
+              aria-current={activePath === item.href ? 'page' : undefined}
+              class:list={[
+                'inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2 py-1 rounded-md transition-colors',
+                activePath === item.href
+                  ? 'bg-[#1e6b40] text-white'
+                  : 'hover:bg-[#d2ebd8] text-[#234d36]',
+              ]}
+            >
+              <NavIcon name={item.icon} keycap size="xs" />
+              <span>{item.label}</span>
+            </a>
+          ))}
         </div>
       </nav>
     </header>
@@ -141,18 +137,19 @@ const navLinks = [
       <slot />
     </main>
 
-    <footer class="border-t border-slate-200 bg-white mt-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
-        <div>
-          <span class="font-semibold text-slate-800">TypeSmooth-OpenWorld</span>
+    <footer class="border-t border-[#b6dfc2] bg-[#f7fcf8] mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#2e5940]">
+        <div class="inline-flex items-center gap-2">
+          <NavIcon name="tree-fruit" class="w-4 h-4 text-[#1e6b40]" />
+          <span class="font-semibold text-[#133121]">TypeSmooth-OpenWorld</span>
           <span aria-hidden="true"> · </span>
           <span>Nenhum texto digitado ou keylog é armazenado no servidor.</span>
         </div>
         <div class="flex flex-wrap items-center gap-4">
-          <a href="/jornada" class="hover:text-slate-900">55 Níveis</a>
-          <a href="/livros" class="hover:text-slate-900">Livros</a>
-          <a href="/estudio" class="hover:text-slate-900">Estúdio</a>
-          <a href="/social" class="hover:text-slate-900">Privacidade e Menores</a>
+          <a href="/jornada" class="hover:text-[#133121] hover:underline">55 Níveis</a>
+          <a href="/canteiro" class="hover:text-[#133121] hover:underline">Viveiro</a>
+          <a href="/rpg" class="hover:text-[#133121] hover:underline">Type RPG Fight</a>
+          <a href="/social" class="hover:text-[#133121] hover:underline">Privacidade e Menores</a>
         </div>
       </div>
     </footer>

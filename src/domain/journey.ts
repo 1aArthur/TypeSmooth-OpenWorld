@@ -6,6 +6,7 @@ interface TrackSeed {
   focusKeys: string[];
   baseWpm: number;
   prompts: [string, string, string, string, string];
+  typingTips: [string, string, string, string, string];
 }
 
 const TRACK_SEEDS: TrackSeed[] = [
@@ -21,6 +22,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'faca afiada na mesa baixa da casa das fadas',
       'a alça da taça falsa cai na laçada da sala',
     ],
+    typingTips: [
+      'Sinta os relevos das teclas F e J com os indicadores para posicionar todos os dedos sem olhar para o teclado.',
+      'Use os polegares relaxados na barra de espaço e mantenha os punhos suspensos sem apoiá-los na mesa.',
+      'Ative o ritmo em metrônomo suave: evite acelerar no início da frase para não perder o retorno à fileira base.',
+      'Alterne esquerda (A S D F) e direita (J K L Ç) mantendo os dedos próximos às teclas após cada toque.',
+      'Alcance o Ç com o dedo mínimo direito mantendo o indicador direito ancorado próximo ao J.',
+    ],
   },
   {
     trackIndex: 2,
@@ -33,6 +41,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'teclado limpo ajuda o dedo a manter o ritmo',
       'escrita fluida surge quando o olhar antecipa',
       'treinar pouco todo dia supera longas pausas',
+    ],
+    typingTips: [
+      'Estenda apenas o dedo responsável até a fileira superior (Q-P) e retorne imediatamente para a base A-Ç.',
+      'As teclas R e T são acionadas pelo indicador esquerdo; Y e U ficam sempre com o indicador direito.',
+      'Evite girar o pulso inteiro para alcançar P ou Q; estique suavemente o dedo mínimo mantendo o antebraço alinhado.',
+      'Mantenha os olhos duas ou três letras à frente do cursor para que o cérebro prepare o alcance superior antes do toque.',
+      'Combine ritmo constante com precisão acima de 92%: toques leves cansam menos nas sequências de vogais superiores.',
     ],
   },
   {
@@ -47,6 +62,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'nunca deixe o ritmo cair na curva mais baixa',
       'combinar vogais e consoantes firma a memória',
     ],
+    typingTips: [
+      'Flexione o dedo em arco para descer até a fileira inferior (Z-M) sem recuar a palma da mão.',
+      'Use o indicador esquerdo para V e B e o direito para N e M; o polegar continua exclusivo para o espaço.',
+      'Ao digitar Z e X, mantenha os outros dedos levemente repousados sobre S, D e F para não perder referência.',
+      'Em palavras como "nunca" e "curva", prepare o retorno rápido do indicador para a fileira do meio entre as consoantes.',
+      'Observe como vogais superiores e consoantes inferiores formam diagonais naturais; mantenha a respiração solta.',
+    ],
   },
   {
     trackIndex: 4,
@@ -59,6 +81,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'avô e avó caminham até a estação central',
       'lógica e intuição constroem visão sólida hoje',
       'órgãos públicos adotam padrão claro e acessível',
+    ],
+    typingTips: [
+      'Em acentos mortos (´ e ~), pressione primeiro o acento e solte antes de tocar a vogal; não segure os dois juntos.',
+      'Para o til (~) e o circunflexo (^), use o dedo mínimo direito sem tirar o indicador esquerdo da posição base.',
+      'Diferencie rapidamente agudo (sem Shift) de crase (` com Shift) preparando a mão oposta com antecedência.',
+      'Em sequências com "ção" e "ões", crie memória muscular da dupla ~ + a/o para não quebrar a cadência.',
+      'Leia a palavra inteira antes de iniciar o acento para saber exatamente se a vogal leva ´, ^ ou ~.',
     ],
   },
   {
@@ -73,6 +102,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'Será que a precisão importa mais que a pressa? Sim!',
       'Primeiro passo: postura firme; segundo passo: cadência.',
     ],
+    typingTips: [
+      'Use sempre o Shift da mão oposta: para letras da mão esquerda (como C ou S), segure o Shift direito.',
+      'Para letras da mão direita (como P ou M), use o Shift esquerdo com o dedo mínimo evitando torcer o punho.',
+      'Vírgula e ponto ficam sob os dedos médio e anelar direitos; solte o Shift antes de pontuar.',
+      'Para exclamação (!) e interrogação (?), antecipe o Shift oposto meio segundo antes de alcançar a tecla.',
+      'Faça micro-pausas naturais após dois-pontos e ponto e vírgula para consolidar precisão acima de erros.',
+    ],
   },
   {
     trackIndex: 6,
@@ -85,6 +121,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'Regeneração de 1 energia por hora até o teto 20.',
       'Dos 365 dias do ano, reserve 15 minutos diários.',
       'Placar final: 98 pontos, 0 erros e 47 segundos.',
+    ],
+    typingTips: [
+      'Mapeie os números por colunas: 1–2–3 com mínimo/anelar/médio esquerdos e 4–5 com o indicador esquerdo.',
+      'Do lado direito, 6–7 pertencem ao indicador, 8 ao médio, 9 ao anelar e 0 ao dedo mínimo direito.',
+      'Após digitar um bloco numérico como "800" ou "365", pouse de volta na fileira base antes da próxima palavra.',
+      'Evite olhar para a fileira numérica: conte a distância de duas fileiras acima dos dedos-guia F e J.',
+      'Em frases mistas com algarismos e texto, desacelere 10% ao entrar no número para evitar erros em sequência.',
     ],
   },
   {
@@ -99,6 +142,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'infraestrutura resiliente protege dados e privacidade',
       'sustentabilidade ambiental exige planejamento cuidadoso',
     ],
+    typingTips: [
+      'Divida palavras longas mentalmente em blocos de três letras (des-en-vol-vi-men-to) para manter ritmo uniforme.',
+      'Evite disparar em rajadas curtas seguidas de travamentos; uma cadência constante gera WPM maior e menos erros.',
+      'Solte os ombros e destrave os cotovelos: tensão nos braços reduz a velocidade em sílabas repetidas.',
+      'Em encontros consonantais como "ns", "nt" e "pr", mantenha os dedos próximos ao teclado sem levantar demais.',
+      'Foque em zero erros na primeira passagem; corrigir com Backspace custa quase três toques extras de tempo.',
+    ],
   },
   {
     trackIndex: 8,
@@ -111,6 +161,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'As luzes da cidade acendiam aos poucos no horizonte.',
       'Entre cadernos e mapas, o viajante anotava impressões.',
       'O vento fresco trazia cheiro de chuva sobre a serra.',
+    ],
+    typingTips: [
+      'Leia a frase inteira em ritmo de leitura silenciosa; seu cérebro já conhece a ortografia dessas expressões.',
+      'Use o polegar dominante consistentemente para o espaço entre palavras sem interromper o movimento da outra mão.',
+      'Antecipe letras acentuadas no meio da prosa para manter a fluidez contínua sem quebrar a frase.',
+      'Mantenha a postura ereta e o monitor na altura dos olhos para evitar fadiga durante textos literários.',
+      'Busque transições suaves entre artigos curtos ("a", "as", "do", "no") e substantivos mais longos.',
     ],
   },
   {
@@ -125,6 +182,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'SELECT id, titulo FROM niveis WHERE ativo = true;',
       'type FaixaEtaria = "under18" | "adult";',
     ],
+    typingTips: [
+      'Treine o alcance do dedo mínimo direito até chaves, colchetes e ponto e vírgula sem deslocar toda a mão.',
+      'Em operadores compostos como "=>" e "===", execute os dois símbolos como um único gesto contínuo.',
+      'Alterne o Shift esquerdo com segurança ao abrir e fechar parênteses (8/9) e aspas duplas.',
+      'Em instruções SQL, segure o Shift com firmeza para palavras reservadas em maiúsculo sem perder o ritmo.',
+      'Verifique mentalmente o fechamento de chaves e parênteses enquanto digita para construir hábito de programação.',
+    ],
   },
   {
     trackIndex: 10,
@@ -138,6 +202,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'sincronizar progresso entre dispositivos garante continuidade',
       'cada tecla pressionada com leveza reduz fadiga muscular',
     ],
+    typingTips: [
+      'Toque as teclas com pressão mínima suficiente para o acionamento; bater forte atrasa o retorno do dedo.',
+      'Ao encontrar letras duplas como "rr" ou "ss", use dois toques curtos e idênticos sem travar o dedo.',
+      'Se perceber hesitação em uma palavra, reduza ligeiramente o ritmo por duas teclas para recuperar o controle.',
+      'Observe sua precisão em tempo real acima de 95%: velocidade sustentável nasce da consistência limpa.',
+      'Relaxe o maxilar e respire fundo entre as frases; conforto físico destrava velocidades acima de 45 WPM.',
+    ],
   },
   {
     trackIndex: 11,
@@ -150,6 +221,13 @@ const TRACK_SEEDS: TrackSeed[] = [
       'Construa projetos privados no estúdio, defenda o jardim e pilote com estratégia.',
       'Métricas claras de WPM, erros e precisão guiam sua evolução sem invadir sua privacidade.',
       'Parabéns por concluir a jornada completa das cinquenta e cinco etapas com maestria!',
+    ],
+    typingTips: [
+      'Una tudo que praticou: leitura antecipada, acentos fluidos e retorno automático à base.',
+      'Mantenha o foco no hífen e nas maiúsculas compostas de "TypeSmooth-OpenWorld" sem perder cadência.',
+      'Em frases longas com vírgulas, use a vírgula como ponto de micro-alinhamento das mãos na fileira central.',
+      'Controle o impulso de correr na reta final da frase: termine cada palavra com a mesma precisão do início.',
+      'Último estágio: confie na memória muscular conquistada nas 11 trilhas e celebre sua fluência!',
     ],
   },
 ];
@@ -169,6 +247,7 @@ export const JOURNEY_LEVELS: readonly JourneyLevel[] = TRACK_SEEDS.flatMap((trac
       trackTitle: track.trackTitle,
       title: `Nível ${levelIndex} · ${track.focusKeys.slice(0, 3).join(' ')}`,
       focusKeys: track.focusKeys,
+      typingTip: track.typingTips[idx],
       targetWpm: track.baseWpm + idx * 3,
       minAccuracy: track.trackIndex <= 3 ? 88 : 92,
       promptText,

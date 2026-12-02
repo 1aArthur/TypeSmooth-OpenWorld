@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NurseryApp from '../components/NurseryApp.tsx';
+---
+
+<BaseLayout title="Guardiões do Viveiro" activePath="/canteiro">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-[#133121]">Guardiões do Viveiro</h1>
+    <p class="text-sm text-[#2e5940] mt-1">
+      Defesa de trilhas original em grade 5×9: cultive plantas botânicas e digite palavras para colher Orvalho Solar e conter ondas invasoras.
+    </p>
+  </div>
+  <NurseryApp client:load />
+</BaseLayout>

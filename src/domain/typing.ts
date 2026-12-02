@@ -1,4 +1,4 @@
-import type { ReplaySample, SpeedDifficulty, TypingMetrics } from './types.ts';
+import type { KeyboardRowFocus, ReplaySample, SpeedDifficulty, TypingMetrics } from './types.ts';
 
 export function calculateWpm(correctChars: number, elapsedMs: number): number {
   if (elapsedMs <= 0 || correctChars <= 0) return 0;
@@ -70,13 +70,61 @@ const WORD_BANKS: Record<SpeedDifficulty, string[]> = {
   ],
 };
 
+export const KEYBOARD_ROW_SPECS: Record<
+  KeyboardRowFocus,
+  { label: string; keysHint: string; bank: string[] }
+> = {
+  todas: {
+    label: 'Teclado Completo',
+    keysHint: 'Todas as fileiras',
+    bank: [],
+  },
+  meio: {
+    label: 'Fileira do Meio',
+    keysHint: 'A S D F G H J K L Ç',
+    bank: [
+      'fala', 'sala', 'asa', 'lago', 'gala', 'fada', 'hada', 'jaka',
+      'calça', 'laço', 'sal', 'falha', 'galho', 'laje', 'safra', 'alga',
+      'asdf', 'jklç', 'falsa', 'da', 'das', 'laca', 'gafa', 'haja',
+    ],
+  },
+  cima: {
+    label: 'Fileira de Cima',
+    keysHint: 'Q W E R T Y U I O P',
+    bank: [
+      'quer', 'ter', 'rei', 'ouro', 'topo', 'puro', 'trio', 'rio',
+      'porto', 'roupa', 'potro', 'quero', 'tiro', 'tipo', 'yuri', 'queijo',
+      'qwerty', 'uiop', 'perto', 'rito', 'teto', 'peso', 'peito', 'rotulo',
+    ],
+  },
+  baixo: {
+    label: 'Fileira de Baixo',
+    keysHint: 'Z X C V B N M',
+    bank: [
+      'voz', 'vez', 'bem', 'cem', 'bom', 'nuvem', 'zinco', 'caixa',
+      'vence', 'banco', 'monte', 'cinco', 'mexe', 'zumbi', 'bravo', 'neve',
+      'zxcv', 'bnm', 'cabo', 'novo', 'vazio', 'zona', 'banca', 'mambo',
+    ],
+  },
+  numeros: {
+    label: 'Números e Códigos',
+    keysHint: '1 2 3 4 5 6 7 8 9 0',
+    bank: [
+      '1024', '2026', '55', '365', '9081', '42', '128', '740', '89', '3000',
+      '19', '640', '77', '512', '83', '256', '13', '990', '404', '2048',
+    ],
+  },
+};
+
 export function generateRandomLines(
   difficulty: SpeedDifficulty,
   lineCount = 3,
   wordsPerLine = 9,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  rowFocus: KeyboardRowFocus = 'todas'
 ): string[] {
-  const bank = WORD_BANKS[difficulty];
+  const rowBank = rowFocus !== 'todas' ? KEYBOARD_ROW_SPECS[rowFocus].bank : null;
+  const bank = rowBank && rowBank.length > 0 ? rowBank : WORD_BANKS[difficulty];
   const lines: string[] = [];
   for (let l = 0; l < lineCount; l++) {
     const words: string[] = [];

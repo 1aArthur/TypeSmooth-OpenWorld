@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RpgApp from '../components/RpgApp.tsx';
+---
+
+<BaseLayout title="Type RPG Fight" activePath="/rpg">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-[#133121]">Type RPG Fight</h1>
+    <p class="text-sm text-[#2e5940] mt-1">
+      RPG solo original por turnos e capítulos. Escolha Guerreiro, Mago ou Arqueiro; precisão conduz cada ação e velocidade dá apenas bônus limitado.
+    </p>
+  </div>
+  <RpgApp client:load />
+</BaseLayout>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="geometricPrecision">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#e5f6ea" stroke="#1c6b3f" stroke-width="2.5" />
+  <path d="M12 46 Q32 42 52 46" fill="none" stroke="#8ec7a1" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Tronco e raízes abraçando o cérebro -->
+  <path d="M29 30 L28 43 M35 30 L36 43 M32 28 L32 42" stroke="#6a4933" stroke-width="4.2" stroke-linecap="round" />
+  <path d="M29 42 C24 44 20 46 18 49 M35 42 C40 44 44 46 46 49 M31 43 C29 46 27 47 26 49 M33 43 C35 46 37 47 38 49" fill="none" stroke="#6a4933" stroke-width="2.1" stroke-linecap="round" />
+
+  <!-- Copa verde pastel -->
+  <circle cx="21" cy="24" r="10.5" fill="#8fd2a3" />
+  <circle cx="43" cy="24" r="10.5" fill="#7dc693" />
+  <circle cx="32" cy="17" r="12.5" fill="#a7e2b9" />
+  <circle cx="28" cy="26" r="9" fill="#b4e8c4" />
+  <circle cx="37" cy="26" r="8.5" fill="#97d7aa" />
+
+  <!-- Teclas com letras brancas na copa -->
+  <g font-family="ui-monospace, monospace" font-weight="700" font-size="6.2" text-anchor="middle" fill="#ffffff">
+    <rect x="27" y="7" width="10" height="9.5" rx="2.2" fill="#186139" stroke="#ffffff" stroke-width="0.9" />
+    <text x="32" y="13.8">T</text>
+
+    <rect x="14.5" y="15" width="9.5" height="9" rx="2.2" fill="#186139" stroke="#ffffff" stroke-width="0.9" />
+    <text x="19.25" y="21.4">A</text>
+
+    <rect x="40" y="15" width="9.5" height="9" rx="2.2" fill="#186139" stroke="#ffffff" stroke-width="0.9" />
+    <text x="44.75" y="21.4">S</text>
+
+    <rect x="22" y="22.5" width="9.5" height="9" rx="2.2" fill="#1c6b3f" stroke="#ffffff" stroke-width="0.9" />
+    <text x="26.75" y="28.9">D</text>
+
+    <rect x="33" y="22.5" width="9.5" height="9" rx="2.2" fill="#1c6b3f" stroke="#ffffff" stroke-width="0.9" />
+    <text x="37.75" y="28.9">Ç</text>
+  </g>
+
+  <!-- Cérebro embaixo das raízes -->
+  <g transform="translate(32, 53)">
+    <path d="M-1 -6 C-5.5 -6.5 -9 -3.5 -9 0.2 C-9 3.6 -6.2 6 -1.4 5.6 L-0.4 5.6 L-0.4 -5.8 Z" fill="#1c6b3f" stroke="#104226" stroke-width="1" />
+    <path d="M1 -6 C5.5 -6.5 9 -3.5 9 0.2 C9 3.6 6.2 6 1.4 5.6 L0.4 5.6 L0.4 -5.8 Z" fill="#278552" stroke="#104226" stroke-width="1" />
+    <path d="M-6 -1.5 Q-4 -3.2 -2.5 -1.4 M-6.2 1.8 Q-4 0.5 -2.4 2.2 M2.5 -1.4 Q4 -3.2 6 -1.5 M2.4 2.2 Q4 0.5 6.2 1.8" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" />
+  </g>
+</svg>

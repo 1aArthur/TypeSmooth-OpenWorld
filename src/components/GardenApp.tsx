@@ -11,6 +11,7 @@ import {
   type GardenState,
   type TowerKind,
 } from '../domain/garden.ts';
+import { AppIcon, KeycapIcon } from './Icons.tsx';
 
 const TOWER_KINDS: TowerKind[] = ['semente', 'prisma', 'bastao', 'orbe'];
 
@@ -288,23 +289,26 @@ export default function GardenApp() {
 
   return (
     <div class="space-y-4" data-garden-phase={bodyState()}>
-      <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="botanical-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-6 tabular-nums">
-          <div>
-            <div class="text-xs text-slate-500">Núcleo Botânico</div>
-            <div class="text-xl font-bold text-slate-900">{game().coreHp} / {game().maxCoreHp} HP</div>
+          <div class="flex items-center gap-2.5">
+            <KeycapIcon name="sprout" size="sm" />
+            <div>
+              <div class="text-xs text-[#28533b]">Núcleo Botânico</div>
+              <div class="text-xl font-bold text-[#112d1e]">{game().coreHp} / {game().maxCoreHp} HP</div>
+            </div>
           </div>
           <div>
-            <div class="text-xs text-slate-500">Onda</div>
-            <div class="text-xl font-bold text-slate-900">{game().wave} / {game().maxWaves}</div>
+            <div class="text-xs text-[#28533b]">Onda</div>
+            <div class="text-xl font-bold text-[#112d1e]">{game().wave} / {game().maxWaves}</div>
           </div>
           <div>
-            <div class="text-xs text-slate-500">Seiva</div>
-            <div class="text-xl font-bold text-emerald-700">{game().sap}</div>
+            <div class="text-xs text-[#28533b]">Seiva</div>
+            <div class="text-xl font-bold text-[#1c6b3f]">{game().sap}</div>
           </div>
           <div>
-            <div class="text-xs text-slate-500">Combo · Pontos</div>
-            <div class="text-xl font-bold text-slate-900">{game().combo}× · {game().score}</div>
+            <div class="text-xs text-[#28533b]">Combo · Pontos</div>
+            <div class="text-xl font-bold text-[#112d1e]">{game().combo}× · {game().score}</div>
           </div>
         </div>
 
@@ -312,24 +316,27 @@ export default function GardenApp() {
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}
-            class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#a7d6b5] bg-white text-xs font-semibold text-[#1e4d33] hover:bg-[#e2f3e6]"
           >
+            <AppIcon name={muted() ? 'mute' : 'volume'} class="w-3.5 h-3.5" />
             {muted() ? 'Som Desligado [M]' : 'Som Ligado [M]'}
           </button>
           <Show when={game().phase === 'playing' || game().phase === 'paused'}>
             <button
               type="button"
               onClick={togglePause}
-              class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#a7d6b5] bg-white text-xs font-semibold text-[#1e4d33] hover:bg-[#e2f3e6]"
             >
+              <AppIcon name={game().phase === 'paused' ? 'play' : 'pause'} class="w-3.5 h-3.5" />
               {game().phase === 'paused' ? 'Retomar [P]' : 'Pausar [P]'}
             </button>
           </Show>
           <button
             type="button"
             onClick={startRun}
-            class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1c6b3f] text-white text-xs font-semibold hover:bg-[#145330]"
           >
+            <AppIcon name="restart" class="w-3.5 h-3.5" />
             Reiniciar
           </button>
         </div>
