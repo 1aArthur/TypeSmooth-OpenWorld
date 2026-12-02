@@ -52,7 +52,8 @@ export interface BookProgressRecord {
   revision: number;
 }
 
-export type SpeedDurationSec = 15 | 30 | 60 | 120;
+export const SPEED_DURATION_OPTIONS = [15, 30, 60, 120, 180, 300] as const;
+export type SpeedDurationSec = (typeof SPEED_DURATION_OPTIONS)[number];
 export type SpeedDifficulty = 'iniciante' | 'intermediario' | 'avancado' | 'codigo';
 export type KeyboardRowFocus = 'todas' | 'meio' | 'cima' | 'baixo' | 'numeros';
 

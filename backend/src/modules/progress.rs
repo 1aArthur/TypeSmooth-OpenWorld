@@ -84,6 +84,25 @@ pub struct SpeedMetricResponse {
     pub error_count: i32,
 }
 
+const SUPPORTED_SPEED_DURATIONS_SEC: [i32; 6] = [15, 30, 60, 120, 180, 300];
+
+fn is_supported_speed_duration(duration_sec: i32) -> bool {
+    SUPPORTED_SPEED_DURATIONS_SEC.contains(&duration_sec)
+}
+
+#[cfg(test)]
+mod speed_duration_tests {
+    use super::is_supported_speed_duration;
+
+    #[test]
+    fn matches_all_supported_speed_test_durations() {
+        for duration_sec in [15, 30, 60, 120, 180, 300] {
+            assert!(is_supported_speed_duration(duration_sec));
+        }
+        assert!(!is_supported_speed_duration(90));
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct StudioProjectUpsertRequest {
@@ -337,7 +356,7 @@ pub async fn record_speed_metric(
     verify_csrf(&headers, &auth, &state.config.allowed_origins)?;
     let key_hash = extract_idempotency_key_hash(&headers)?;
 
-    if !matches!(body.duration_sec, 15 | 30 | 60 | 120) {
+    if !is_supported_speed_duration(body.duration_sec) {
         return Err(AppError::BadRequest("Duração de teste inválida."));
     }
     if !matches!(

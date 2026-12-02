@@ -23,6 +23,30 @@ pub const MANUAL_BOOST_DURATION_SECONDS: i64 = 1800;
 pub const MANUAL_BOOST_TICK_SECONDS: i64 = 720;
 pub const MANUAL_BOOST_MAX_GAIN: i32 = 2;
 
+const APPROVED_XP_MULTIPLIERS: &[f64] = &[1.05, 1.10, 1.15, 1.20];
+const APPROVED_CRYSTAL_MULTIPLIERS: &[f64] = &[1.05, 1.10, 1.15, 1.20, 1.25];
+
+#[cfg(test)]
+mod booster_multiplier_tests {
+    use super::{APPROVED_CRYSTAL_MULTIPLIERS, APPROVED_XP_MULTIPLIERS};
+
+    #[test]
+    fn only_explicitly_approved_factors_are_allowlisted() {
+        assert_eq!(APPROVED_XP_MULTIPLIERS, &[1.05, 1.10, 1.15, 1.20]);
+        assert_eq!(
+            APPROVED_CRYSTAL_MULTIPLIERS,
+            &[1.05, 1.10, 1.15, 1.20, 1.25]
+        );
+
+        for unapproved in [1.0, 1.5, 2.0, 3.0] {
+            assert!(!APPROVED_XP_MULTIPLIERS.contains(&unapproved));
+            assert!(!APPROVED_CRYSTAL_MULTIPLIERS.contains(&unapproved));
+        }
+        assert!(!APPROVED_XP_MULTIPLIERS.contains(&1.25));
+        assert!(APPROVED_CRYSTAL_MULTIPLIERS.contains(&1.25));
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct CatalogItem {
     pub id: &'static str,
@@ -241,12 +265,14 @@ pub async fn apply_validated_reward_in_tx(
             SELECT id, multiplier, remaining_seconds
             FROM booster_queue
             WHERE user_id = $1 AND kind = 'xp' AND remaining_seconds > 0
+              AND multiplier = ANY($2)
             ORDER BY seq_order ASC
             LIMIT 1
             FOR UPDATE
             "#,
         )
         .bind(user_id)
+        .bind(APPROVED_XP_MULTIPLIERS.to_vec())
         .fetch_optional(&mut **tx)
         .await?;
 
@@ -277,12 +303,14 @@ pub async fn apply_validated_reward_in_tx(
             SELECT id, multiplier, remaining_seconds
             FROM booster_queue
             WHERE user_id = $1 AND kind = 'crystals' AND remaining_seconds > 0
+              AND multiplier = ANY($2)
             ORDER BY seq_order ASC
             LIMIT 1
             FOR UPDATE
             "#,
         )
         .bind(user_id)
+        .bind(APPROVED_CRYSTAL_MULTIPLIERS.to_vec())
         .fetch_optional(&mut **tx)
         .await?;
 

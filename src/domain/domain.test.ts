@@ -103,40 +103,34 @@ test('Economia: regeneração 1/h até 20, boost 5x 30min +1/12min máx +2, sem 
   assert.equal(settledEnd.energy, 12); // máximo +2, mesmo se 30/12 > 2
 });
 
-test('Economia: filas FIFO independentes sem multiplicação empilhada, bloqueio under18 e zero débito em minigames', () => {
+test('Economia: recompensas locais usam a base e preservam regras de loja/minigames', () => {
   const t0 = 1_700_000_000_000;
   let state = createInitialEconomyState(t0);
+  assert.equal(state.xpBoosterQueue.length, 0);
   state = {
     ...state,
     xpBoosterQueue: enqueueBooster(state.xpBoosterQueue, {
-      id: 'xp-2',
+      id: 'xp-legacy',
       kind: 'xp',
-      multiplier: 2.0,
+      multiplier: 1.5,
       remainingSeconds: 600,
-      sourceLabel: 'Segundo na fila',
+      sourceLabel: 'Fila local antiga',
     }),
     crystalBoosterQueue: [
       {
-        id: 'cr-1',
+        id: 'cr-legacy',
         kind: 'crystals',
         multiplier: 1.5,
         remainingSeconds: 600,
-        sourceLabel: 'Primeiro cristais',
-      },
-      {
-        id: 'cr-2',
-        kind: 'crystals',
-        multiplier: 2.0,
-        remainingSeconds: 600,
-        sourceLabel: 'Segundo cristais',
+        sourceLabel: 'Fila local antiga',
       },
     ],
   };
 
-  // Só aplica cabeça da fila (1.5x XP, 1.5x cristais), nunca 1.5 * 2.0 = 3.0!
+  // Filas legadas não multiplicam recompensas no sandbox.
   const reward = applyValidatedReward(state, 100, 20);
-  assert.equal(reward.grantedXp, 150);
-  assert.equal(reward.grantedCrystals, 30);
+  assert.equal(reward.grantedXp, 100);
+  assert.equal(reward.grantedCrystals, 20);
 
   // Ganhos não-positivos não recebem bônus
   const zeroReward = applyValidatedReward(state, 0, -5);

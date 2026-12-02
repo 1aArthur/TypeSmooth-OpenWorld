@@ -99,15 +99,7 @@ export function createInitialEconomyState(nowMs: number): EconomyState {
     manualBoostActiveUntilMs: null,
     manualBoostGeneratedCount: 0,
     manualBoostLastTickAtMs: null,
-    xpBoosterQueue: [
-      {
-        id: 'xp-iniciante-1',
-        kind: 'xp',
-        multiplier: 1.5,
-        remainingSeconds: 900,
-        sourceLabel: 'Recompensa determinística de boas-vindas',
-      },
-    ],
+    xpBoosterQueue: [],
     crystalBoosterQueue: [],
     ownedCosmeticIds: ['chassis-brisa', 'paint-cobalto', 'wheels-padrao'],
     equippedCosmetics: {
@@ -202,9 +194,8 @@ export function activateManual5xBoost(
 }
 
 /**
- * Independent FIFO queues for XP & Crystal boosters.
- * Never stacks multipliers; only the active head (index 0) of each queue applies,
- * and strictly to positive validated gains.
+ * Offline/demo rewards grant validated base values only.
+ * Booster multipliers can be applied only by the server after validation.
  */
 export function applyValidatedReward(
   state: EconomyState,
@@ -217,19 +208,8 @@ export function applyValidatedReward(
 } {
   const validXp = Math.max(0, Math.floor(baseXp));
   const validCrystals = Math.max(0, Math.floor(baseCrystals));
-
-  const activeXpBooster = state.xpBoosterQueue[0];
-  const activeCrystalBooster = state.crystalBoosterQueue[0];
-
-  const grantedXp =
-    validXp > 0 && activeXpBooster
-      ? Math.round(validXp * activeXpBooster.multiplier)
-      : validXp;
-
-  const grantedCrystals =
-    validCrystals > 0 && activeCrystalBooster
-      ? Math.round(validCrystals * activeCrystalBooster.multiplier)
-      : validCrystals;
+  const grantedXp = validXp;
+  const grantedCrystals = validCrystals;
 
   return {
     state: {

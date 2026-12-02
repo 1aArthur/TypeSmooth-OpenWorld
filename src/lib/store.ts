@@ -122,7 +122,15 @@ export function loadLocalState(): AppPersistedSandbox {
         ageTierSelfDeclared: true,
         ageTierVerified: false,
       },
-      economy: settleEnergy({ ...base.economy, ...parsed.economy }, now),
+      economy: settleEnergy(
+        {
+          ...base.economy,
+          ...parsed.economy,
+          xpBoosterQueue: [],
+          crystalBoosterQueue: [],
+        },
+        now
+      ),
       gardenProgress: {
         ...base.gardenProgress,
         ...parsed.gardenProgress,
@@ -147,6 +155,11 @@ export function loadLocalState(): AppPersistedSandbox {
         ? parsed.gameMetricsHistory.slice(0, 25)
         : [],
     };
+    const hasPersistedBoosters = [
+      parsed.economy?.xpBoosterQueue,
+      parsed.economy?.crystalBoosterQueue,
+    ].some((queue) => Array.isArray(queue) && queue.length > 0);
+    if (hasPersistedBoosters) saveLocalState(merged);
     return merged;
   } catch {
     return defaultSandbox(now);
