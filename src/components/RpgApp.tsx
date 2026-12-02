@@ -68,6 +68,9 @@ export default function RpgApp() {
     return eId ? RPG_ENEMIES[eId] ?? null : null;
   });
 
+  const loadoutLocked = () =>
+    questAccepted() && (currentArea().kind === 'combate' || currentArea().kind === 'chefe');
+
   const unlockedSkillSet = createMemo(
     () => new Set(unlockedSkillIdsForXp(rpg().selectedClass, rpg().xpTotal))
   );
@@ -93,11 +96,12 @@ export default function RpgApp() {
     setCombatLog((prev) => [msg, ...prev].slice(0, 6));
   }
 
-  function syncPlayerMaxHp(classId: RpgClassId, diff: RpgDifficulty) {
+  function syncPlayerMaxHp(classId: RpgClassId, diff: RpgDifficulty, refill = true) {
     const scale = getRpgDifficultyMeta(diff);
     const total = Math.max(70, RPG_CLASSES[classId].baseHp + scale.playerHpBonus);
+    const currentHp = playerHp();
     setMaxPlayerHp(total);
-    setPlayerHp(total);
+    setPlayerHp(refill ? total : Math.min(currentHp, total));
   }
 
   onSettled(() => {
@@ -114,22 +118,24 @@ export default function RpgApp() {
   });
 
   function selectClass(classId: RpgClassId) {
+    if (loadoutLocked()) return;
     const updated: RpgProgressSnapshot = {
       ...rpg(),
       selectedClass: classId,
       unlockedSkills: unlockedSkillIdsForXp(classId, rpg().xpTotal),
     };
     setRpg(updated);
-    syncPlayerMaxHp(classId, updated.difficulty);
+    syncPlayerMaxHp(classId, updated.difficulty, false);
     const saved = saveRpgProgressToState(sandbox(), updated);
     setSandbox(saved.next);
     pushLog(`Classe alterada para ${RPG_CLASSES[classId].name} (${RPG_CLASSES[classId].archetypeLabel}).`);
   }
 
   function selectDifficulty(diff: RpgDifficulty) {
+    if (loadoutLocked()) return;
     const updated: RpgProgressSnapshot = { ...rpg(), difficulty: diff };
     setRpg(updated);
-    syncPlayerMaxHp(updated.selectedClass, diff);
+    syncPlayerMaxHp(updated.selectedClass, diff, false);
     const saved = saveRpgProgressToState(sandbox(), updated);
     setSandbox(saved.next);
     pushLog(`Dificuldade ajustada para ${getRpgDifficultyMeta(diff).label}.`);
@@ -476,9 +482,11 @@ export default function RpgApp() {
             {(diff) => (
               <button
                 type="button"
+                disabled={loadoutLocked()}
+                title={loadoutLocked() ? 'Ajuste classe e dificuldade em uma área segura, fora do encontro.' : undefined}
                 onClick={() => selectDifficulty(diff)}
                 class={[
-                  'px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors',
+                  'px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                   rpg().difficulty === diff
                     ? 'bg-[#1c6b3f] text-white border-[#145130]'
                     : 'bg-white text-[#1e4d33] border-[#a7d6b5] hover:bg-[#e2f3e6]',
@@ -500,10 +508,12 @@ export default function RpgApp() {
             return (
               <button
                 type="button"
+                disabled={loadoutLocked()}
+                title={loadoutLocked() ? 'Ajuste classe e dificuldade em uma área segura, fora do encontro.' : undefined}
                 onClick={() => selectClass(cid)}
                 aria-pressed={selected() ? 'true' : 'false'}
                 class={[
-                  'text-left p-4 rounded-xl border transition-all',
+                  'text-left p-4 rounded-xl border transition-all disabled:cursor-not-allowed disabled:opacity-50',
                   selected()
                     ? 'bg-[#165432] text-white border-[#104226] shadow-[0_3px_0_#0d331d]'
                     : 'bg-[#fcfffd] text-[#112d1e] border-[#a7d6b5] hover:border-[#6ab985] shadow-[0_3px_0_#b8e0c4]',
