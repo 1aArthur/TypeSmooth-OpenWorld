@@ -87,6 +87,169 @@ export const TEAM_COSMETICS_CATALOG: readonly CosmeticItem[] = [
     colorHex: '#64748b',
     authorTeam: 'Equipe TypeSmooth',
   },
+  {
+    id: 'avatar-frame-classic',
+    slot: 'avatarFrame',
+    name: 'Moldura Clássica',
+    description: 'Contorno discreto criado pela equipe para destacar seu ícone geométrico.',
+    effectLabel: 'Moldura visível na prévia do perfil',
+    costCrystals: 0,
+    colorHex: '#64748b',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'avatar-frame-ember',
+    slot: 'avatarFrame',
+    name: 'Moldura Brasa',
+    description: 'Aro quente inspirado no brilho de uma tecla em sequência.',
+    effectLabel: 'Moldura de perfil',
+    costCrystals: 60,
+    colorHex: '#ea580c',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'avatar-frame-cosmic',
+    slot: 'avatarFrame',
+    name: 'Moldura Cósmica',
+    description: 'Anel violeta de constelações desenhado pela equipe de arte.',
+    effectLabel: 'Moldura de perfil',
+    costCrystals: 110,
+    colorHex: '#7c3aed',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'avatar-frame-mint',
+    slot: 'avatarFrame',
+    name: 'Moldura Menta',
+    description: 'Contorno verde suave para combinar com o Jardim de Glifos.',
+    effectLabel: 'Moldura de perfil',
+    costCrystals: 175,
+    colorHex: '#059669',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'name-effect-none',
+    slot: 'nameEffect',
+    name: 'Nome Padrão',
+    description: 'Estilo original, claro e sempre legível.',
+    effectLabel: 'Texto do nome público',
+    costCrystals: 0,
+    colorHex: '#0f172a',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'name-effect-ember',
+    slot: 'nameEffect',
+    name: 'Nome Brasa',
+    description: 'Degradê quente feito pela equipe para nomes cheios de energia.',
+    effectLabel: 'Efeito de cor no nome público',
+    costCrystals: 80,
+    colorHex: '#c2410c',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'name-effect-cosmic',
+    slot: 'nameEffect',
+    name: 'Nome Cósmico',
+    description: 'Tons de nebulosa com contraste alto e leitura preservada.',
+    effectLabel: 'Efeito de cor no nome público',
+    costCrystals: 115,
+    colorHex: '#6d28d9',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'name-effect-neon',
+    slot: 'nameEffect',
+    name: 'Nome Neon',
+    description: 'Brilho ciano estilizado, sem animação ou vantagem no jogo.',
+    effectLabel: 'Efeito de cor no nome público',
+    costCrystals: 100,
+    colorHex: '#0891b2',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'name-effect-rgb-spectrum',
+    slot: 'nameEffect',
+    name: 'RGB Espectro',
+    description: 'Transição multicolorida estática desenvolvida pela equipe.',
+    effectLabel: 'Efeito RGB no nome público',
+    costCrystals: 190,
+    colorHex: '#7c3aed',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'name-effect-rgb-wave',
+    slot: 'nameEffect',
+    name: 'RGB Onda',
+    description: 'Paleta RGB em faixa suave, criada pela equipe para o perfil.',
+    effectLabel: 'Efeito RGB no nome público',
+    costCrystals: 210,
+    colorHex: '#2563eb',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'name-effect-rgb-pulse',
+    slot: 'nameEffect',
+    name: 'RGB Aurora',
+    description: 'Brilho aurora estático de três cores, com texto sempre selecionável.',
+    effectLabel: 'Efeito RGB no nome público',
+    costCrystals: 230,
+    colorHex: '#059669',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'name-effect-mint',
+    slot: 'nameEffect',
+    name: 'Nome Menta',
+    description: 'Verde fresco inspirado no Jardim de Glifos.',
+    effectLabel: 'Efeito de cor no nome público',
+    costCrystals: 75,
+    colorHex: '#059669',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'typing-title-none',
+    slot: 'title',
+    name: 'Sem título',
+    description: 'Deixa seu nome público sem subtítulo.',
+    effectLabel: 'Título exibido abaixo do nome',
+    costCrystals: 0,
+    colorHex: '#475569',
+    authorTeam: 'Equipe TypeSmooth',
+  },
+  {
+    id: 'typing-title-journey-starter',
+    slot: 'title',
+    name: 'Aprendiz da Jornada',
+    description: 'Título da equipe para quem concluiu os primeiros cinco níveis da Jornada.',
+    effectLabel: 'Título de perfil; requer 5 níveis da Jornada',
+    costCrystals: 45,
+    colorHex: '#2563eb',
+    authorTeam: 'Equipe TypeSmooth',
+    journeyClearsRequired: 5,
+  },
+  {
+    id: 'typing-title-key-guardian',
+    slot: 'title',
+    name: 'Guardião das Teclas',
+    description: 'Título da equipe para quem avançou por quinze níveis da Jornada.',
+    effectLabel: 'Título de perfil; requer 15 níveis da Jornada',
+    costCrystals: 95,
+    colorHex: '#7c3aed',
+    authorTeam: 'Equipe TypeSmooth',
+    journeyClearsRequired: 15,
+  },
+  {
+    id: 'typing-title-world-legend',
+    slot: 'title',
+    name: 'Lenda do TypeSmooth',
+    description: 'Título da equipe reservado a quem concluiu trinta e cinco níveis da Jornada.',
+    effectLabel: 'Título de perfil; requer 35 níveis da Jornada',
+    costCrystals: 180,
+    colorHex: '#b45309',
+    authorTeam: 'Equipe TypeSmooth',
+    journeyClearsRequired: 35,
+  },
 ];
 
 export function createInitialEconomyState(nowMs: number): EconomyState {
@@ -99,21 +262,23 @@ export function createInitialEconomyState(nowMs: number): EconomyState {
     manualBoostActiveUntilMs: null,
     manualBoostGeneratedCount: 0,
     manualBoostLastTickAtMs: null,
-    xpBoosterQueue: [
-      {
-        id: 'xp-iniciante-1',
-        kind: 'xp',
-        multiplier: 1.5,
-        remainingSeconds: 900,
-        sourceLabel: 'Recompensa determinística de boas-vindas',
-      },
-    ],
+    xpBoosterQueue: [],
     crystalBoosterQueue: [],
-    ownedCosmeticIds: ['chassis-brisa', 'paint-cobalto', 'wheels-padrao'],
+    ownedCosmeticIds: [
+      'chassis-brisa',
+      'paint-cobalto',
+      'wheels-padrao',
+      'avatar-frame-classic',
+      'name-effect-none',
+      'typing-title-none',
+    ],
     equippedCosmetics: {
       chassisId: 'chassis-brisa',
       paintId: 'paint-cobalto',
       wheelsId: 'wheels-padrao',
+      avatarFrameId: 'avatar-frame-classic',
+      nameEffectId: 'name-effect-none',
+      titleId: 'typing-title-none',
     },
     revision: 1,
   };
@@ -202,9 +367,8 @@ export function activateManual5xBoost(
 }
 
 /**
- * Independent FIFO queues for XP & Crystal boosters.
- * Never stacks multipliers; only the active head (index 0) of each queue applies,
- * and strictly to positive validated gains.
+ * Local sandbox rewards never apply boosters. Only the backend may apply
+ * approved multipliers after validating a positive reward.
  */
 export function applyValidatedReward(
   state: EconomyState,
@@ -217,19 +381,8 @@ export function applyValidatedReward(
 } {
   const validXp = Math.max(0, Math.floor(baseXp));
   const validCrystals = Math.max(0, Math.floor(baseCrystals));
-
-  const activeXpBooster = state.xpBoosterQueue[0];
-  const activeCrystalBooster = state.crystalBoosterQueue[0];
-
-  const grantedXp =
-    validXp > 0 && activeXpBooster
-      ? Math.round(validXp * activeXpBooster.multiplier)
-      : validXp;
-
-  const grantedCrystals =
-    validCrystals > 0 && activeCrystalBooster
-      ? Math.round(validCrystals * activeCrystalBooster.multiplier)
-      : validCrystals;
+  const grantedXp = validXp;
+  const grantedCrystals = validCrystals;
 
   return {
     state: {
@@ -253,7 +406,8 @@ export function enqueueBooster(
 export function purchaseCosmetic(
   state: EconomyState,
   itemId: string,
-  ageTier: AgeTier
+  ageTier: AgeTier,
+  journeyClears = 0
 ): { ok: true; state: EconomyState; item: CosmeticItem } | { ok: false; reason: string } {
   if (ageTier === 'under18') {
     return {
@@ -265,6 +419,12 @@ export function purchaseCosmetic(
   const item = TEAM_COSMETICS_CATALOG.find((c) => c.id === itemId);
   if (!item) {
     return { ok: false, reason: 'Item cosmético não encontrado no catálogo determinístico.' };
+  }
+  if (item.journeyClearsRequired && journeyClears < item.journeyClearsRequired) {
+    return {
+      ok: false,
+      reason: `Este título requer ${item.journeyClearsRequired} níveis concluídos na Jornada.`,
+    };
   }
   if (state.ownedCosmeticIds.includes(item.id)) {
     return { ok: false, reason: 'Você já possui este item cosmético.' };
@@ -300,6 +460,9 @@ export function equipCosmetic(
   if (item.slot === 'chassis') nextEquipped.chassisId = item.id;
   if (item.slot === 'paint') nextEquipped.paintId = item.id;
   if (item.slot === 'wheels') nextEquipped.wheelsId = item.id;
+  if (item.slot === 'avatarFrame') nextEquipped.avatarFrameId = item.id;
+  if (item.slot === 'nameEffect') nextEquipped.nameEffectId = item.id;
+  if (item.slot === 'title') nextEquipped.titleId = item.id;
 
   return {
     ok: true,

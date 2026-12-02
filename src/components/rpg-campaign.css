@@ -588,7 +588,8 @@
 }
 
 .rpg-campaign__xr-launch:focus-visible,
-.rpg-campaign__xr-close:focus-visible {
+.rpg-campaign__xr-close:focus-visible,
+.rpg-campaign__xr-session:focus-visible {
   outline: 3px solid #f0ba43;
   outline-offset: 3px;
 }
@@ -686,28 +687,8 @@
   color: #b7d4bf;
 }
 
-.rpg-campaign__xr-button-host {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.rpg-campaign__xr-button-host #XRButtonWrapper {
-  position: static;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.rpg-campaign__xr-button-host #XRButtonWrapper h1,
-.rpg-campaign__xr-button-host #XRButtonWrapper h4 {
-  display: none;
-}
-
-.rpg-campaign__xr-button-host #XRButtonWrapper .XRButton {
+.rpg-campaign__xr-session {
+  width: fit-content;
   min-height: 2.6rem;
   padding: 0.55rem 0.85rem;
   border: 1px solid #99d5a8;
@@ -720,19 +701,11 @@
   cursor: pointer;
 }
 
-.rpg-campaign__xr-button-host #XRButtonWrapper .XRButton:disabled {
+.rpg-campaign__xr-session:disabled {
   border-color: #6f8074;
   background: #34483a;
   color: #d2d9d3;
   cursor: not-allowed;
-}
-
-.rpg-campaign__xr-button-host #XRButtonWrapper .XRButtonError {
-  flex-basis: 100%;
-  margin: 0;
-  color: #ffd8d1;
-  font-size: 0.72rem;
-  line-height: 1.4;
 }
 
 @media (max-width: 1020px) {

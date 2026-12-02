@@ -37,8 +37,8 @@ export function canJoinPrivateRoom(
   return { allowed: true };
 }
 
-export function canUsePrivateEmojiChat(ageTier: AgeTier): boolean {
-  return ageTier === 'adult';
+export function canUsePrivateEmojiChat(ageTier: AgeTier, ageTierSelfDeclared: boolean): boolean {
+  return ageTier === 'adult' && ageTierSelfDeclared;
 }
 
 export function isValidPrivateEmoji(emoji: string): boolean {

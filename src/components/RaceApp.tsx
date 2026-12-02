@@ -17,6 +17,7 @@ import {
   saveLocalState,
   type AppPersistedSandbox,
 } from '../lib/store.ts';
+import DailyMissionTracker from './DailyMissionTracker.tsx';
 
 export default function RaceApp() {
   const [appState, setAppState] = createSignal<AppPersistedSandbox>(createHydrationSafeState());
@@ -235,6 +236,7 @@ export default function RaceApp() {
 
   return (
     <div class="space-y-6">
+      <DailyMissionTracker isPlaying={() => raceStatus() === 'racing'} />
       <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
           <div>

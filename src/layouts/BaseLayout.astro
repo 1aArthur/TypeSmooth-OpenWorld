@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import NavIcon, { type NavIconName } from '../components/NavIcon.astro';
+import MusicPlayer from '../components/MusicPlayer.tsx';
+import GameSettings from '../components/GameSettings.tsx';
 
 interface Props {
   title: string;
@@ -26,7 +28,7 @@ const navLinks: Array<{ href: string; label: string; icon: NavIconName }> = [
 
 const secondaryLinks: Array<{ href: string; label: string; icon: NavIconName }> = [
   { href: '/codinglab', label: 'CodingLab', icon: 'code' },
-  { href: '/estudio', label: 'Estúdio 2D/2.5D/3D', icon: 'cube' },
+  { href: '/estudio', label: 'Studio 2D/2.5D/3D', icon: 'cube' },
   { href: '/loja', label: 'Loja e Energia', icon: 'gem' },
   { href: '/social', label: 'Amizades e Segurança', icon: 'users' },
 ];
@@ -86,6 +88,8 @@ const secondaryLinks: Array<{ href: string; label: string; icon: NavIconName }> 
         </nav>
 
         <div class="flex items-center shrink-0">
+          <MusicPlayer client:load />
+          <GameSettings client:load />
           <a
             href="/social"
             class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-[#1e6b40] rounded-lg hover:bg-[#165432] transition-colors whitespace-nowrap shrink-0"

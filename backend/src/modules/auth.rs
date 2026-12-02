@@ -189,7 +189,9 @@ pub async fn google_oauth_callback(
 
     // Rotaciona qualquer sessão anterior ao trocar ou iniciar conta
     if let Some(prev_cookie) = jar.get(SESSION_COOKIE_NAME) {
-        if let Ok(prev_hash) = hash_session_token(&state.config.session_hmac_secret, prev_cookie.value()) {
+        if let Ok(prev_hash) =
+            hash_session_token(&state.config.session_hmac_secret, prev_cookie.value())
+        {
             let _ = sqlx::query("UPDATE sessions SET revoked_at = NOW() WHERE token_hash = $1 AND revoked_at IS NULL")
                 .bind(prev_hash)
                 .execute(&state.db)
@@ -197,14 +199,15 @@ pub async fn google_oauth_callback(
         }
     }
 
-    let default_name = sanitize_display_name(userinfo.name.as_deref().unwrap_or("Piloto TypeSmooth"));
+    let default_name =
+        sanitize_display_name(userinfo.name.as_deref().unwrap_or("Piloto TypeSmooth"));
 
     let mut tx = state.db.begin().await?;
 
     let user_id: Uuid = sqlx::query_scalar(
         r#"
         INSERT INTO users (google_sub, display_name, age_tier, age_tier_self_declared, age_tier_verified)
-        VALUES ($1, $2, 'adult', TRUE, FALSE)
+        VALUES ($1, $2, 'adult', FALSE, FALSE)
         ON CONFLICT (google_sub) DO UPDATE SET updated_at = NOW()
         RETURNING id
         "#,
@@ -225,7 +228,14 @@ pub async fn google_oauth_callback(
     .execute(&mut *tx)
     .await?;
 
-    for starter in ["chassis-brisa", "paint-cobalto", "wheels-padrao"] {
+    for starter in [
+        "chassis-brisa",
+        "paint-cobalto",
+        "wheels-padrao",
+        "avatar-frame-classic",
+        "name-effect-none",
+        "typing-title-none",
+    ] {
         sqlx::query(
             r#"
             INSERT INTO owned_cosmetics (user_id, cosmetic_id)
@@ -281,7 +291,10 @@ pub async fn google_oauth_callback(
         .max_age(time::Duration::ZERO)
         .build();
 
-    let redirect_target = format!("{}/social", state.config.frontend_origin.trim_end_matches('/'));
+    let redirect_target = format!(
+        "{}/social",
+        state.config.frontend_origin.trim_end_matches('/')
+    );
     Ok((
         jar.add(session_cookie).add(csrf_cookie).add(cleared_oauth),
         Redirect::temporary(&redirect_target),

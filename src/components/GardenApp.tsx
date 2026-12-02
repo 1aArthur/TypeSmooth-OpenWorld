@@ -35,6 +35,7 @@ import {
   saveLocalState,
   type AppPersistedSandbox,
 } from '../lib/store.ts';
+import DailyMissionTracker from './DailyMissionTracker.tsx';
 import { AppIcon, KeycapIcon } from './Icons.tsx';
 
 const TOWER_KINDS: TowerKind[] = ['semente', 'prisma', 'bastao', 'orbe'];
@@ -588,6 +589,7 @@ export default function GardenApp() {
 
   return (
     <div class="space-y-6 animate-page-enter">
+      <DailyMissionTracker isPlaying={() => game().phase === 'playing'} />
       {/* Seletor de Fases e Dificuldade */}
       <div class="botanical-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[#a7d6b5]/60 pb-4">

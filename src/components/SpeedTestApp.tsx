@@ -1,12 +1,25 @@
 import { For, Show, createMemo, createSignal, onSettled } from 'solid-js';
-import type { ReplaySample, SpeedDifficulty, SpeedDurationSec } from '../domain/types.ts';
+import {
+  SPEED_DURATION_OPTIONS,
+  type ReplaySample,
+  type SpeedDifficulty,
+  type SpeedDurationSec,
+} from '../domain/types.ts';
 import {
   buildReplayTimeline,
   evaluateTypingProgress,
   generateRandomLines,
 } from '../domain/typing.ts';
 
-const DURATIONS: SpeedDurationSec[] = [15, 30, 60, 120];
+const DURATIONS: readonly SpeedDurationSec[] = SPEED_DURATION_OPTIONS;
+const WORDS_PER_LINE = 9;
+const MAX_TYPING_WPM = 150;
+
+function getTestLineCount(durationSec: SpeedDurationSec): number {
+  const wordsNeeded = (durationSec * MAX_TYPING_WPM) / 60;
+  return Math.max(3, Math.ceil(wordsNeeded / WORDS_PER_LINE));
+}
+
 const DIFFICULTIES: Array<{ id: SpeedDifficulty; label: string }> = [
   { id: 'iniciante', label: 'Iniciante' },
   { id: 'intermediario', label: 'Intermediário' },
@@ -17,7 +30,9 @@ const DIFFICULTIES: Array<{ id: SpeedDifficulty; label: string }> = [
 export default function SpeedTestApp() {
   const [durationSec, setDurationSec] = createSignal<SpeedDurationSec>(30);
   const [difficulty, setDifficulty] = createSignal<SpeedDifficulty>('intermediario');
-  const [lines, setLines] = createSignal<string[]>(generateRandomLines('intermediario', 3, 9));
+  const [lines, setLines] = createSignal<string[]>(
+    generateRandomLines('intermediario', getTestLineCount(30), WORDS_PER_LINE)
+  );
   const [typedText, setTypedText] = createSignal<string>('');
   const [phase, setPhase] = createSignal<'idle' | 'running' | 'finished'>('idle');
   const [startedAtMs, setStartedAtMs] = createSignal<number | null>(null);
@@ -90,7 +105,7 @@ export default function SpeedTestApp() {
     const diff = nextDiff ?? difficulty();
     setDurationSec(d);
     setDifficulty(diff);
-    setLines(generateRandomLines(diff, 3, 9));
+    setLines(generateRandomLines(diff, getTestLineCount(d), WORDS_PER_LINE));
     setTypedText('');
     setPhase('idle');
     setStartedAtMs(null);
@@ -123,7 +138,7 @@ export default function SpeedTestApp() {
     }
     setTypedText(val);
 
-    if (val.length >= target.length) {
+    if (target.length > 0 && val === target) {
       finishTest();
     }
   }
@@ -140,9 +155,11 @@ export default function SpeedTestApp() {
               {(sec) => (
                 <button
                   type="button"
+                  aria-pressed={durationSec() === sec ? 'true' : 'false'}
+                  disabled={phase() === 'running'}
                   onClick={() => resetTest(sec, difficulty())}
                   class={[
-                    'px-3 py-1.5 rounded-lg text-xs font-semibold tabular-nums border transition-colors',
+                    'px-3 py-1.5 rounded-lg text-xs font-semibold tabular-nums border transition-colors disabled:cursor-not-allowed disabled:opacity-60',
                     durationSec() === sec
                       ? 'bg-emerald-700 text-white border-emerald-700'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50',

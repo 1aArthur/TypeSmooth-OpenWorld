@@ -28,8 +28,6 @@ export default function HubOverview() {
   });
 
   const completedCount = createMemo(() => Object.keys(state().journeyCompletions).length);
-  const activeXpBooster = createMemo(() => state().economy.xpBoosterQueue[0] ?? null);
-  const activeCrystalBooster = createMemo(() => state().economy.crystalBoosterQueue[0] ?? null);
 
   function handleActivateBoost() {
     const res = triggerManualBoost(state());
@@ -138,8 +136,7 @@ export default function HubOverview() {
               {state().economy.xp} XP
             </div>
             <div class="text-xs text-[#2e5940] mt-1">
-              XP: {activeXpBooster() ? `${activeXpBooster()!.multiplier}×` : 'livre'} · Cristais:{' '}
-              {activeCrystalBooster() ? `${activeCrystalBooster()!.multiplier}×` : 'livre'}
+              Bônus de XP e cristais indisponíveis até validação server-side.
             </div>
           </div>
 

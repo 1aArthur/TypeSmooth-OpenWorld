@@ -3,6 +3,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     Json,
 };
+use chrono::{NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -29,6 +30,8 @@ pub struct JourneyCompletionRequest {
     pub wpm: i32,
     pub accuracy: i32,
     pub expected_revision: i64,
+    #[serde(default)]
+    pub local_date: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -84,6 +87,25 @@ pub struct SpeedMetricResponse {
     pub error_count: i32,
 }
 
+const SUPPORTED_SPEED_DURATIONS_SEC: [i32; 6] = [15, 30, 60, 120, 180, 300];
+
+fn is_supported_speed_duration(duration_sec: i32) -> bool {
+    SUPPORTED_SPEED_DURATIONS_SEC.contains(&duration_sec)
+}
+
+#[cfg(test)]
+mod speed_duration_tests {
+    use super::is_supported_speed_duration;
+
+    #[test]
+    fn matches_all_supported_speed_test_durations() {
+        for duration_sec in [15, 30, 60, 120, 180, 300] {
+            assert!(is_supported_speed_duration(duration_sec));
+        }
+        assert!(!is_supported_speed_duration(90));
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct StudioProjectUpsertRequest {
@@ -137,6 +159,13 @@ pub async fn complete_journey_level(
     if !(0..=300).contains(&body.wpm) || !(0..=100).contains(&body.accuracy) {
         return Err(AppError::BadRequest("Métricas fora dos limites permitidos."));
     }
+    let local_date = match body.local_date.as_deref() {
+        Some(value) => NaiveDate::parse_from_str(value, "%Y-%m-%d")
+            .ok()
+            .filter(|date| date.format("%Y-%m-%d").to_string() == value)
+            .ok_or(AppError::BadRequest("Data local da missão inválida."))?,
+        None => Utc::now().date_naive(),
+    };
 
     let mut tx = state.db.begin().await?;
     if let Some((status, cached)) = lookup_idempotent_response::<JourneyCompletionResponse>(
@@ -208,6 +237,20 @@ pub async fn complete_journey_level(
     .bind(body.wpm)
     .bind(body.accuracy)
     .bind(stars)
+    .execute(&mut *tx)
+    .await?;
+
+    sqlx::query(
+        r#"
+        INSERT INTO journey_daily_completions (user_id, local_date, level_id)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (user_id, local_date, level_id)
+        DO UPDATE SET completed_at = NOW()
+        "#,
+    )
+    .bind(auth.user_id)
+    .bind(local_date)
+    .bind(&body.level_id)
     .execute(&mut *tx)
     .await?;
 
@@ -337,7 +380,7 @@ pub async fn record_speed_metric(
     verify_csrf(&headers, &auth, &state.config.allowed_origins)?;
     let key_hash = extract_idempotency_key_hash(&headers)?;
 
-    if !matches!(body.duration_sec, 15 | 30 | 60 | 120) {
+    if !is_supported_speed_duration(body.duration_sec) {
         return Err(AppError::BadRequest("Duração de teste inválida."));
     }
     if !matches!(

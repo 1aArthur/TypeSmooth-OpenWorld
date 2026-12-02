@@ -1,6 +1,9 @@
 pub mod auth;
+pub mod daily_missions;
 pub mod economy;
+pub mod profile_icon;
 pub mod progress;
 pub mod race_ws;
 pub mod security;
 pub mod social;
+pub mod social_graph;

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileIconEditor from '../components/ProfileIconEditor.tsx';
 import SocialApp from '../components/SocialApp.tsx';
 ---
 
@@ -10,5 +11,6 @@ import SocialApp from '../components/SocialApp.tsx';
       Nome público escolhido pelo usuário, faixa etária autodeclarada (under18|adult), amizades, chat por emoji e denúncias.
     </p>
   </div>
+  <ProfileIconEditor client:load />
   <SocialApp client:load />
 </BaseLayout>

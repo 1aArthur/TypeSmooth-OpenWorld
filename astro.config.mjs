@@ -10,6 +10,23 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      rolldownOptions: {
+        output: {
+          strictExecutionOrder: true,
+          codeSplitting: {
+            groups: [
+              {
+                name: 'three',
+                test: /node_modules[\\/]three[\\/]/,
+                maxSize: 260 * 1024,
+                priority: 10,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         '/api': {

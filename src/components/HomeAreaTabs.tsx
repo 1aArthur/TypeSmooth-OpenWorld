@@ -51,7 +51,7 @@ const MODULES: AreaModule[] = [
     icon: 'gauge',
     fruitLetter: 'V',
     title: 'Teste de Velocidade',
-    meta: '15s a 120s · Replay visual',
+    meta: '15s a 300s · Replay visual',
     description:
       'Linhas aleatórias por dificuldade, métricas em tempo real e replay visual de cadência sem armazenar keylogs.',
     cta: 'Iniciar Teste',
@@ -116,11 +116,11 @@ const MODULES: AreaModule[] = [
     tab: 'criacao',
     icon: 'cube',
     fruitLetter: 'E',
-    title: 'Estúdio 2D / 2.5D / 3D',
+    title: 'Studio 2D / 2.5D / 3D',
     meta: 'Privado por padrão · 3D sob demanda',
     description:
       'Monte cenários em 2D e isométrico 2.5D com carregamento lazy de Three.js ao ativar o preview 3D.',
-    cta: 'Abrir Estúdio',
+    cta: 'Abrir Studio',
   },
   {
     href: '/loja',

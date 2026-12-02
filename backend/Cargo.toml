@@ -10,6 +10,8 @@ async-trait = "0.1"
 axum = { version = "0.7", features = ["ws", "macros"] }
 axum-extra = { version = "0.9", features = ["cookie"] }
 chrono = { version = "0.4", features = ["serde"] }
+emojis = "0.6"
+futures-util = "0.3"
 hex = "0.4"
 hmac = "0.12"
 rand = "0.8"
@@ -26,6 +28,7 @@ tower = "0.5"
 tower-http = { version = "0.6", features = ["cors", "trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+unicode-segmentation = "1.12"
 uuid = { version = "1.11", features = ["v4", "serde"] }
 
 [dev-dependencies]

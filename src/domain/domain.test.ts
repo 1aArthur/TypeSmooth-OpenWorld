@@ -103,40 +103,34 @@ test('Economia: regeneração 1/h até 20, boost 5x 30min +1/12min máx +2, sem 
   assert.equal(settledEnd.energy, 12); // máximo +2, mesmo se 30/12 > 2
 });
 
-test('Economia: filas FIFO independentes sem multiplicação empilhada, bloqueio under18 e zero débito em minigames', () => {
+test('Economia: multiplicadores ficam no servidor; sandbox local não concede XP extra', () => {
   const t0 = 1_700_000_000_000;
   let state = createInitialEconomyState(t0);
+  assert.equal(state.xpBoosterQueue.length, 0);
   state = {
     ...state,
     xpBoosterQueue: enqueueBooster(state.xpBoosterQueue, {
-      id: 'xp-2',
+      id: 'xp-legacy',
       kind: 'xp',
-      multiplier: 2.0,
+      multiplier: 1.5,
       remainingSeconds: 600,
-      sourceLabel: 'Segundo na fila',
+      sourceLabel: 'Booster antigo de demonstração',
     }),
     crystalBoosterQueue: [
       {
-        id: 'cr-1',
+        id: 'cr-legacy',
         kind: 'crystals',
         multiplier: 1.5,
         remainingSeconds: 600,
-        sourceLabel: 'Primeiro cristais',
-      },
-      {
-        id: 'cr-2',
-        kind: 'crystals',
-        multiplier: 2.0,
-        remainingSeconds: 600,
-        sourceLabel: 'Segundo cristais',
+        sourceLabel: 'Booster antigo de demonstração',
       },
     ],
   };
 
-  // Só aplica cabeça da fila (1.5x XP, 1.5x cristais), nunca 1.5 * 2.0 = 3.0!
+  // Even legacy and unapproved factors cannot increase local sandbox rewards.
   const reward = applyValidatedReward(state, 100, 20);
-  assert.equal(reward.grantedXp, 150);
-  assert.equal(reward.grantedCrystals, 30);
+  assert.equal(reward.grantedXp, 100);
+  assert.equal(reward.grantedCrystals, 20);
 
   // Ganhos não-positivos não recebem bônus
   const zeroReward = applyValidatedReward(state, 0, -5);
@@ -162,8 +156,9 @@ test('Economia: filas FIFO independentes sem multiplicação empilhada, bloqueio
 test('Privacidade e menores: salas privadas com amigos, chat 1:1 bloqueado e redação Jogador #N', () => {
   assert.equal(canJoinPublicMatchmaking('under18'), false);
   assert.equal(canJoinPublicMatchmaking('adult'), true);
-  assert.equal(canUsePrivateEmojiChat('under18'), false);
-  assert.equal(canUsePrivateEmojiChat('adult'), true);
+  assert.equal(canUsePrivateEmojiChat('under18', true), false);
+  assert.equal(canUsePrivateEmojiChat('adult', false), false);
+  assert.equal(canUsePrivateEmojiChat('adult', true), true);
 
   const relations = [
     { userId: 'u-amigo', displayName: 'Bia', status: 'accepted' as const, blocked: false },
@@ -438,4 +433,24 @@ test('Type RPG Fight: precisão controla turno, bônus de velocidade <= +20% e q
     enemyCharging: true,
   });
   assert.equal(breakTurn.brokeCharge, true);
+});
+
+
+test('CodingLab oferece uma trilha ampla e progressiva nas oito linguagens', async () => {
+  const { CODING_CHALLENGES } = await import('./studio.ts');
+  const ids = CODING_CHALLENGES.map((challenge) => challenge.id);
+
+  assert.ok(CODING_CHALLENGES.length >= 100);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(CODING_CHALLENGES.every((challenge) => challenge.title.trim() && challenge.description.trim() && challenge.code.trim()));
+
+  const languages = ['HTML', 'CSS', 'JavaScript', 'Python', 'Rust', 'TypeScript', 'SQL', 'Astro'] as const;
+  const levels = ['iniciante', 'intermediario', 'avancado'] as const;
+  for (const language of languages) {
+    const challenges = CODING_CHALLENGES.filter((challenge) => challenge.language === language);
+    assert.ok(challenges.length >= 12, `${language} precisa de ao menos 12 desafios`);
+    for (const level of levels) {
+      assert.ok(challenges.some((challenge) => challenge.difficulty === level), `${language} precisa cobrir ${level}`);
+    }
+  }
 });
