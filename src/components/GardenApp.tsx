@@ -334,7 +334,7 @@ export default function GardenApp() {
           errors: metrics.errors,
           xpEarned: stg.rewardXp,
           crystalsEarned: stg.rewardCrystals,
-          revision: 1,
+          recordedAt: new Date().toISOString(),
         },
         ...(cur.gameMetricsHistory ?? []).slice(0, 19),
       ],

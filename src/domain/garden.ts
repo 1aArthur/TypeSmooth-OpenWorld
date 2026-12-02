@@ -121,7 +121,7 @@ export const GARDEN_STAGES: readonly GardenStageSpec[] = [
   },
 ];
 
-const GARDEN_DIFFICULTIES: Record<
+export const GARDEN_DIFFICULTIES: Record<
   GardenDifficulty,
   { label: string; hpMult: number; speedMult: number; sapMult: number; rewardMult: number }
 > = {

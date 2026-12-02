@@ -128,7 +128,7 @@ pub async fn update_profile(
     let current_rev: i64 =
         sqlx::query_scalar("SELECT revision FROM users WHERE id = $1 FOR UPDATE")
             .bind(auth.user_id)
-            .fetch_one(&mut **tx)
+            .fetch_one(&mut *tx)
             .await?;
 
     if current_rev != body.expected_revision {
@@ -151,7 +151,7 @@ pub async fn update_profile(
     .bind(auth.user_id)
     .bind(clean_name)
     .bind(&body.age_tier)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let response = ProfileUpdateResponse {
@@ -221,7 +221,7 @@ pub async fn manage_friend_relation(
     )
     .bind(auth.user_id)
     .bind(body.peer_id)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     if is_blocked {
@@ -241,7 +241,7 @@ pub async fn manage_friend_relation(
     .bind(auth.user_id)
     .bind(body.peer_id)
     .bind(target_status)
-    .execute(&mut **tx)
+    .execute(&mut *tx)
     .await?;
 
     if target_status == "accepted" {
@@ -255,7 +255,7 @@ pub async fn manage_friend_relation(
         )
         .bind(body.peer_id)
         .bind(auth.user_id)
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
     }
 
@@ -365,7 +365,7 @@ pub async fn block_user(
     )
     .bind(auth.user_id)
     .bind(body.target_user_id)
-    .execute(&mut **tx)
+    .execute(&mut *tx)
     .await?;
 
     sqlx::query(
@@ -373,7 +373,7 @@ pub async fn block_user(
     )
     .bind(auth.user_id)
     .bind(body.target_user_id)
-    .execute(&mut **tx)
+    .execute(&mut *tx)
     .await?;
 
     let response = BlockResponse { blocked: true };
@@ -443,7 +443,7 @@ pub async fn submit_report(
     .bind(body.room_id.as_deref())
     .bind(&body.category)
     .bind(clean_ctx)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let response = ReportResponse {

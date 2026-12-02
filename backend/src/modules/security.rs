@@ -1,3 +1,4 @@
+use async_trait::async_trait;
 use axum::{
     extract::FromRequestParts,
     http::{header, request::Parts, HeaderMap, StatusCode},
@@ -26,6 +27,7 @@ pub struct AuthUser {
     pub csrf_token: String,
 }
 
+#[async_trait]
 impl FromRequestParts<AppState> for AuthUser {
     type Rejection = AppError;
 

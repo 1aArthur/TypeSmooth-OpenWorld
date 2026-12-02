@@ -238,7 +238,7 @@ pub async fn submit_race_ranking(
     )
     .bind(&body.map_id)
     .bind(body.duration_ms)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let rank_position = (better_count + 1) as i32;
@@ -254,7 +254,7 @@ pub async fn submit_race_ranking(
     .bind(body.wpm)
     .bind(body.duration_ms)
     .bind(rank_position)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let entry = RankingEntry {

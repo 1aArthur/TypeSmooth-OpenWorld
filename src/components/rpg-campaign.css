@@ -1,0 +1,829 @@
+.rpg-campaign {
+  --campaign-ink: #132f20;
+  --campaign-muted: #52715d;
+  --campaign-leaf: #1c6b3f;
+  --campaign-line: #c4dfcc;
+  display: grid;
+  gap: 1.25rem;
+  color: var(--campaign-ink);
+}
+
+.rpg-campaign__hero {
+  position: relative;
+  display: flex;
+  min-height: 13rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  overflow: hidden;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid #23613b;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(ellipse at 84% 20%, rgb(150 213 158 / 28%), transparent 30%),
+    radial-gradient(ellipse at 12% 100%, rgb(68 148 86 / 35%), transparent 40%),
+    linear-gradient(125deg, #10281a 0%, #16472c 52%, #1d6540 100%);
+  color: #f4fff6;
+  box-shadow: 0 1rem 2.5rem rgb(14 51 29 / 16%);
+}
+
+.rpg-campaign__hero::after {
+  position: absolute;
+  top: -3.5rem;
+  right: 15%;
+  width: 17rem;
+  height: 17rem;
+  border: 1px solid rgb(227 255 232 / 15%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.8rem rgb(227 255 232 / 5%), 0 0 0 3.6rem rgb(227 255 232 / 4%);
+  content: '';
+  pointer-events: none;
+}
+
+.rpg-campaign__hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 45rem;
+}
+
+.rpg-campaign__eyebrow {
+  margin: 0 0 0.5rem;
+  color: #8fd0a5;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.rpg-campaign__hero h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.rpg-campaign__hero-copy > p:last-child {
+  max-width: 42rem;
+  margin: 0.85rem 0 0;
+  color: #d3eadd;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.rpg-campaign__continue,
+.rpg-campaign__enter {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c4e9ce;
+  border-radius: 0.8rem;
+  background: #f5fff7;
+  color: #16472c;
+  font-size: 0.875rem;
+  font-weight: 800;
+  box-shadow: 0 0.25rem 0 #a8d7b5;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.rpg-campaign__continue {
+  flex: 0 0 auto;
+}
+
+.rpg-campaign__continue:hover,
+.rpg-campaign__enter:hover {
+  transform: translateY(-2px);
+  background: #e5f7e9;
+  box-shadow: 0 0.4rem 0 #a8d7b5;
+}
+
+.rpg-campaign__continue span,
+.rpg-campaign__enter span {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.rpg-campaign__overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.rpg-campaign__stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #d7e9dc;
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, #fff 0%, #f5fbf6 100%);
+  box-shadow: 0 0.2rem 0.7rem rgb(25 82 45 / 5%);
+}
+
+.rpg-campaign__stat > span:first-child,
+.rpg-campaign__stat-topline > span {
+  color: var(--campaign-muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.rpg-campaign__stat-topline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rpg-campaign__number {
+  color: var(--campaign-ink);
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.rpg-campaign__chapter {
+  overflow: hidden;
+  color: var(--campaign-ink);
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+
+.rpg-campaign__stat-note {
+  color: #668071;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.rpg-campaign__progress-track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dbece0;
+}
+
+.rpg-campaign__progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1c6b3f, #6ac287);
+  transition: width 220ms ease;
+}
+
+.rpg-campaign__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 0.8fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.rpg-campaign__map {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.85rem;
+}
+
+.rpg-campaign__phase {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #d4e6d9;
+  border-radius: 1rem;
+  background: #fbfefc;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.rpg-campaign__phase.is-current {
+  border-color: #69ac7d;
+  box-shadow: 0 0 0 2px rgb(69 151 91 / 13%), 0 0.5rem 1.25rem rgb(21 72 39 / 7%);
+}
+
+.rpg-campaign__phase.is-completed {
+  background: linear-gradient(160deg, #f7fff8, #eff9f1);
+}
+
+.rpg-campaign__phase.is-selected {
+  outline: 2px solid #daab39;
+  outline-offset: 2px;
+}
+
+.rpg-campaign__chapter-select {
+  display: grid;
+  width: 100%;
+  justify-items: start;
+  gap: 0.45rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.rpg-campaign__chapter-select:not(:disabled) {
+  cursor: pointer;
+}
+
+.rpg-campaign__chapter-select:not(:disabled):hover .rpg-campaign__phase-title {
+  color: #1c6b3f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rpg-campaign__chapter-select:focus-visible,
+.rpg-campaign__continue:focus-visible,
+.rpg-campaign__enter:focus-visible,
+.rpg-screen-nav button:focus-visible {
+  outline: 3px solid #f0ba43;
+  outline-offset: 3px;
+}
+
+.rpg-campaign__phase-index {
+  color: var(--campaign-leaf);
+  font-size: 0.63rem;
+  font-weight: 850;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.rpg-campaign__phase-title {
+  color: var(--campaign-ink);
+  font-size: 0.98rem;
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+.rpg-campaign__status-pill {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #c9dfce;
+  border-radius: 999px;
+  background: #fff;
+  color: #42644d;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.rpg-campaign__status-pill.is-completed {
+  border-color: #a8d2b2;
+  background: #e6f5e9;
+  color: #17613a;
+}
+
+.rpg-campaign__status-pill.is-available {
+  border-color: #8bc39a;
+  background: #1c6b3f;
+  color: #fff;
+}
+
+.rpg-campaign__status-pill.is-locked {
+  border-color: #dce7de;
+  background: #f1f5f2;
+  color: #718377;
+}
+
+.rpg-campaign__phase-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.8rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #e7f0e9;
+  color: #678071;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.rpg-campaign__phase-summary {
+  margin: 0.55rem 0 0;
+  color: #45614e;
+  font-size: 0.77rem;
+  line-height: 1.5;
+}
+
+.rpg-campaign__detail {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.95rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid #c9e2d0;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(191 231 199 / 30%), transparent 42%),
+    #f4fbf5;
+  box-shadow: 0 0.5rem 1.5rem rgb(23 75 41 / 7%);
+}
+
+.rpg-campaign__detail .rpg-campaign__eyebrow {
+  margin: 0;
+}
+
+.rpg-campaign__detail h3 {
+  margin: -0.55rem 0 0;
+  color: var(--campaign-ink);
+  font-size: 1.3rem;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.rpg-campaign__detail-summary {
+  margin: -0.4rem 0 0;
+  color: #45614e;
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+.rpg-campaign__reward {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem;
+  border: 1px solid #deece1;
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 76%);
+}
+
+.rpg-campaign__reward span {
+  color: #5b7864;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rpg-campaign__reward strong {
+  color: var(--campaign-ink);
+  font-size: 0.9rem;
+}
+
+.rpg-campaign__reward small {
+  color: #718377;
+  font-size: 0.69rem;
+  line-height: 1.4;
+}
+
+.rpg-campaign__areas {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.rpg-campaign__areas h4 {
+  margin: 0;
+  color: var(--campaign-ink);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.rpg-campaign__areas ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rpg-campaign__areas li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem;
+  border: 1px solid #dfece2;
+  border-radius: 0.7rem;
+  background: rgb(255 255 255 / 70%);
+}
+
+.rpg-campaign__areas li.is-current {
+  border-color: #7db98b;
+  background: #e9f7ed;
+  box-shadow: inset 3px 0 #1c6b3f;
+}
+
+.rpg-campaign__area-number {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #e4f2e7;
+  color: #23613b;
+  font-size: 0.68rem;
+  font-weight: 850;
+}
+
+.rpg-campaign__area-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+
+.rpg-campaign__area-copy strong {
+  overflow: hidden;
+  color: var(--campaign-ink);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+.rpg-campaign__area-copy small {
+  color: #678071;
+  font-size: 0.64rem;
+}
+
+.rpg-campaign__area-current {
+  margin-left: auto;
+  color: #1c6b3f;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.rpg-campaign__enter {
+  width: 100%;
+  border-color: #145130;
+  background: #1c6b3f;
+  color: #fff;
+  box-shadow: 0 0.25rem 0 #104226;
+}
+
+.rpg-campaign__enter:hover {
+  background: #145330;
+  box-shadow: 0 0.4rem 0 #104226;
+}
+
+.rpg-campaign__locked-note {
+  margin: 0;
+  color: #657d6c;
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.rpg-campaign__detail-empty,
+.rpg-campaign__empty {
+  display: grid;
+  min-height: 15rem;
+  align-content: center;
+  justify-items: start;
+  gap: 0.65rem;
+  padding: 1.5rem;
+  border: 1px dashed #a9cbb2;
+  border-radius: 1rem;
+  background: #f8fcf9;
+}
+
+.rpg-campaign__detail-empty h3,
+.rpg-campaign__empty h3 {
+  margin: 0;
+  color: var(--campaign-ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.rpg-campaign__detail-empty p,
+.rpg-campaign__empty p {
+  margin: 0;
+  color: var(--campaign-muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.rpg-campaign__detail-mark {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e2f2e6;
+  color: #1c6b3f;
+  font-size: 1.4rem;
+}
+
+.rpg-screen-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  border: 1px solid #d4e6d9;
+  border-radius: 0.9rem;
+  background: #f5fbf6;
+}
+
+.rpg-screen-nav button {
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: #315a3e;
+  font-size: 0.82rem;
+  font-weight: 800;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.rpg-screen-nav button[aria-pressed='true'] {
+  border-color: #1b5c37;
+  background: #1c6b3f;
+  color: #fff;
+  box-shadow: 0 0.15rem 0 #12482a;
+}
+
+.rpg-screen-nav button:not([aria-pressed='true']):hover {
+  border-color: #c4dfcc;
+  background: #fff;
+}
+
+.rpg-campaign__hero-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex: 0 0 auto;
+}
+
+.rpg-campaign__xr-launch {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(205 241 215 / 62%);
+  border-radius: 0.8rem;
+  background: rgb(13 48 28 / 72%);
+  color: #effff2;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 0.25rem 0 rgb(7 32 17 / 48%);
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.rpg-campaign__xr-launch:hover {
+  transform: translateY(-2px);
+  background: #287147;
+  box-shadow: 0 0.4rem 0 rgb(7 32 17 / 48%);
+}
+
+.rpg-campaign__xr-launch span {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.rpg-campaign__xr-launch:focus-visible,
+.rpg-campaign__xr-close:focus-visible {
+  outline: 3px solid #f0ba43;
+  outline-offset: 3px;
+}
+
+.rpg-campaign__xr-overlay {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  overflow: hidden;
+  background: #07160f;
+  color: #effff2;
+  isolation: isolate;
+}
+
+.rpg-campaign__xr-overlay[hidden] {
+  display: none !important;
+}
+
+.rpg-campaign__xr-canvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+}
+
+.rpg-campaign__xr-panel {
+  position: absolute;
+  z-index: 1;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  gap: 0.65rem;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid rgb(181 225 193 / 42%);
+  border-radius: 1rem;
+  background: rgb(7 24 15 / 91%);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 35%);
+  backdrop-filter: blur(12px);
+}
+
+.rpg-campaign__xr-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rpg-campaign__xr-panel-heading h2 {
+  margin: 0;
+  color: #f4fff6;
+  font-size: 1.2rem;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.rpg-campaign__xr-panel .rpg-campaign__eyebrow {
+  margin-bottom: 0.25rem;
+}
+
+.rpg-campaign__xr-close {
+  flex: 0 0 auto;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #a9d8b5;
+  border-radius: 0.65rem;
+  background: #f2fff4;
+  color: #16472c;
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+.rpg-campaign__xr-status,
+.rpg-campaign__xr-note,
+.rpg-campaign__xr-legend,
+.rpg-campaign__xr-loading {
+  margin: 0;
+  color: #d6ebdb;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.rpg-campaign__xr-status {
+  color: #f4fff6;
+  font-weight: 800;
+}
+
+.rpg-campaign__xr-note,
+.rpg-campaign__xr-legend {
+  color: #b7d4bf;
+}
+
+.rpg-campaign__xr-button-host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rpg-campaign__xr-button-host #XRButtonWrapper {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.rpg-campaign__xr-button-host #XRButtonWrapper h1,
+.rpg-campaign__xr-button-host #XRButtonWrapper h4 {
+  display: none;
+}
+
+.rpg-campaign__xr-button-host #XRButtonWrapper .XRButton {
+  min-height: 2.6rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #99d5a8;
+  border-radius: 0.65rem;
+  background: #1c6b3f;
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.rpg-campaign__xr-button-host #XRButtonWrapper .XRButton:disabled {
+  border-color: #6f8074;
+  background: #34483a;
+  color: #d2d9d3;
+  cursor: not-allowed;
+}
+
+.rpg-campaign__xr-button-host #XRButtonWrapper .XRButtonError {
+  flex-basis: 100%;
+  margin: 0;
+  color: #ffd8d1;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 1020px) {
+  .rpg-campaign__overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rpg-campaign__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rpg-campaign__detail {
+    position: static;
+  }
+}
+
+@media (max-width: 620px) {
+  .rpg-campaign__hero {
+    min-height: auto;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .rpg-campaign__continue {
+    width: 100%;
+  }
+
+  .rpg-campaign__hero-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .rpg-campaign__xr-launch,
+  .rpg-campaign__hero-actions .rpg-campaign__continue {
+    width: 100%;
+  }
+
+  .rpg-campaign__xr-panel {
+    top: 0.5rem;
+    left: 0.5rem;
+    width: calc(100vw - 1rem);
+    max-height: calc(100vh - 1rem);
+    padding: 0.8rem;
+  }
+
+  .rpg-campaign__xr-panel-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .rpg-campaign__overview {
+    gap: 0.55rem;
+  }
+
+  .rpg-campaign__stat {
+    padding: 0.75rem;
+  }
+
+  .rpg-campaign__stat-topline {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .rpg-campaign__map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rpg-campaign__phase {
+    padding: 0.9rem;
+  }
+
+  .rpg-campaign__phase-meta {
+    flex-direction: column;
+  }
+
+  .rpg-campaign__area-current {
+    max-width: 4.8rem;
+  }
+
+  .rpg-campaign__continue,
+  .rpg-screen-nav button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-campaign *,
+  .rpg-screen-nav button {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -355,7 +355,7 @@ pub async fn activate_manual_boost(
         "#,
     )
     .bind(auth.user_id)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     if row.2 != body.expected_revision {
@@ -388,7 +388,7 @@ pub async fn activate_manual_boost(
     .bind(auth.user_id)
     .bind(until)
     .bind(now)
-    .execute(&mut **tx)
+    .execute(&mut *tx)
     .await?;
 
     let snapshot = load_economy_snapshot(&mut tx, auth.user_id).await?;
@@ -446,7 +446,7 @@ pub async fn purchase_cosmetic(
         "SELECT crystals, revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
     )
     .bind(auth.user_id)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     if row.1 != body.expected_revision {
@@ -458,7 +458,7 @@ pub async fn purchase_cosmetic(
     )
     .bind(auth.user_id)
     .bind(item.id)
-    .fetch_optional(&mut **tx)
+    .fetch_optional(&mut *tx)
     .await?;
 
     if already_owned.is_some() {
@@ -471,7 +471,7 @@ pub async fn purchase_cosmetic(
     sqlx::query("INSERT INTO owned_cosmetics (user_id, cosmetic_id) VALUES ($1, $2)")
         .bind(auth.user_id)
         .bind(item.id)
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
     let equip_col = match item.slot {
@@ -487,7 +487,7 @@ pub async fn purchase_cosmetic(
         .bind(auth.user_id)
         .bind(item.cost_crystals)
         .bind(item.id)
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
     let snapshot = load_economy_snapshot(&mut tx, auth.user_id).await?;
@@ -532,7 +532,7 @@ pub async fn equip_cosmetic(
         "SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
     )
     .bind(auth.user_id)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     if rev != body.expected_revision {
@@ -544,7 +544,7 @@ pub async fn equip_cosmetic(
     )
     .bind(auth.user_id)
     .bind(item.id)
-    .fetch_optional(&mut **tx)
+    .fetch_optional(&mut *tx)
     .await?;
 
     if owned.is_none() {
@@ -562,7 +562,7 @@ pub async fn equip_cosmetic(
     sqlx::query(&sql)
         .bind(auth.user_id)
         .bind(item.id)
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
     let snapshot = load_economy_snapshot(&mut tx, auth.user_id).await?;

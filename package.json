@@ -9,7 +9,7 @@
     "preview": "astro preview --port 3000 --host 0.0.0.0",
     "clean": "rm -rf dist .astro",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/domain/*.test.ts"
+    "test": "node --experimental-strip-types --test src/domain/*.test.ts"
   },
   "dependencies": {
     "@astrojs/solid-js": "^8.0.0",

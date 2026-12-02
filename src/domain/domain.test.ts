@@ -255,6 +255,7 @@ import {
 import {
   RPG_CHAPTERS,
   RPG_CLASSES,
+  RPG_ENEMIES,
   resolveRpgSkillTurn,
   unlockedSkillIdsForXp,
 } from './rpg.ts';
@@ -315,8 +316,95 @@ test('Guardiões do Viveiro: cultivar unidade, colher orvalho, abater invasor po
   assert.equal(finalState.phase, 'victory');
 });
 
+test('Type RPG Fight: capítulos 6–10 têm IDs, áreas e inimigos originais com recompensas dentro dos limites', () => {
+  const expansion = RPG_CHAPTERS.slice(5);
+  assert.equal(RPG_CHAPTERS.length, 10);
+  assert.deepEqual(expansion.map((chapter) => chapter.id), [
+    'cap-06',
+    'cap-07',
+    'cap-08',
+    'cap-09',
+    'cap-10',
+  ]);
+  assert.deepEqual(expansion.map((chapter) => chapter.index), [5, 6, 7, 8, 9]);
+  assert.deepEqual(
+    RPG_CHAPTERS.slice(0, 5).map(({ id, index }) => [id, index]),
+    [
+      ['cap-01', 0],
+      ['cap-02', 1],
+      ['cap-03', 2],
+      ['cap-04', 3],
+      ['cap-05', 4],
+    ],
+  );
+
+  const allAreaIds = RPG_CHAPTERS.flatMap((chapter) => chapter.areas.map((area) => area.id));
+  assert.equal(new Set(allAreaIds).size, allAreaIds.length);
+  assert.deepEqual(
+    expansion.flatMap((chapter) => chapter.areas.map((area) => area.id)),
+    [
+      'cap6-registro',
+      'cap6-estantes',
+      'cap6-galeria',
+      'cap6-chefe',
+      'cap7-oasis',
+      'cap7-dunas',
+      'cap7-caravana',
+      'cap7-observatorio',
+      'cap8-entrada',
+      'cap8-corredor',
+      'cap8-caverna',
+      'cap8-basilisco',
+      'cap9-docas',
+      'cap9-ilhas',
+      'cap9-nuvens',
+      'cap9-nascente',
+      'cap10-mapa',
+      'cap10-passagem',
+      'cap10-vestibulo',
+      'cap10-desfecho',
+    ],
+  );
+  assert.equal(new Set(expansion.map((chapter) => chapter.questId)).size, expansion.length);
+  for (const chapter of expansion) {
+    assert.ok(chapter.areas.length >= 4);
+    assert.ok(chapter.rewardXp >= 0 && chapter.rewardXp <= 150);
+    assert.ok(chapter.rewardCrystals >= 0 && chapter.rewardCrystals <= 40);
+    assert.ok(chapter.areas.some((area) => area.kind === 'missao'));
+    assert.ok(chapter.areas.some((area) => area.kind === 'exploracao'));
+    assert.equal(chapter.areas.filter((area) => area.kind === 'chefe').length, 1);
+
+    const encounters = chapter.areas.filter((area) => area.enemyId);
+    assert.equal(encounters.length, 2);
+    assert.equal(
+      encounters.filter((area) => RPG_ENEMIES[area.enemyId!]?.isBoss).length,
+      1,
+    );
+    for (const area of encounters) {
+      const enemy = RPG_ENEMIES[area.enemyId!];
+      assert.ok(enemy, `inimigo inexistente em ${area.id}`);
+      assert.equal(area.kind === 'chefe', enemy.isBoss, `tipo de encontro divergente em ${area.id}`);
+    }
+  }
+
+  const newEnemyIds = [
+    'aranha_pergaminho',
+    'curadora_silencio',
+    'escaravelho_cobre',
+    'cronarca_areia',
+    'morcego_cristal',
+    'basilisco_eco',
+    'raia_tempestade',
+    'leviata_celeste',
+    'sentinela_eco',
+    'dragao_paragrafo',
+  ];
+  assert.ok(newEnemyIds.every((id) => Boolean(RPG_ENEMIES[id])));
+  assert.equal(new Set(Object.keys(RPG_ENEMIES)).size, Object.keys(RPG_ENEMIES).length);
+});
+
 test('Type RPG Fight: precisão controla turno, bônus de velocidade <= +20% e quebra carga de chefe', () => {
-  assert.equal(RPG_CHAPTERS.length, 5);
+  assert.equal(RPG_CHAPTERS.length, 10);
   const mago = RPG_CLASSES.mago;
 
   // Iniciante devagar (12 WPM) com 100% precisão não é punido (speedBonusPct = 0, outcome = critico)
@@ -351,4 +439,3 @@ test('Type RPG Fight: precisão controla turno, bônus de velocidade <= +20% e q
   });
   assert.equal(breakTurn.brokeCharge, true);
 });
-

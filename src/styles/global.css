@@ -266,3 +266,24 @@ button:active .keycap-icon {
     scroll-behavior: auto !important;
   }
 }
+
+/* Layout global mais amplo, com respiro consistente entre áreas. */
+#conteudo-principal {
+  width: 100%;
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+#conteudo-principal > * {
+  margin-bottom: 0;
+}
+
+#conteudo-principal > * + * {
+  margin-top: clamp(2rem, 2.5vw, 3rem);
+}
+
+@media (min-width: 1280px) {
+  [class~="max-w-7xl"] {
+    max-width: 96rem;
+  }
+}

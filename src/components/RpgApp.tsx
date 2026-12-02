@@ -21,6 +21,7 @@ import {
   type AppPersistedSandbox,
 } from '../lib/store.ts';
 import { AppIcon, KeycapIcon } from './Icons.tsx';
+import RpgCampaign from './RpgCampaign.tsx';
 
 const CLASS_IDS: RpgClassId[] = ['guerreiro', 'mago', 'arqueiro'];
 const DIFFICULTIES: RpgDifficulty[] = ['acessivel', 'aventura', 'heroico'];
@@ -34,6 +35,7 @@ function classIconName(id: RpgClassId) {
 export default function RpgApp() {
   const [sandbox, setSandbox] = createSignal<AppPersistedSandbox>(createHydrationSafeState());
   const [rpg, setRpg] = createSignal<RpgProgressSnapshot>(createInitialRpgProgress());
+  const [activeScreen, setActiveScreen] = createSignal<'campaign' | 'adventure'>('campaign');
 
   const [questAccepted, setQuestAccepted] = createSignal<boolean>(false);
   const [playerHp, setPlayerHp] = createSignal<number>(135);
@@ -131,6 +133,28 @@ export default function RpgApp() {
     const saved = saveRpgProgressToState(sandbox(), updated);
     setSandbox(saved.next);
     pushLog(`Dificuldade ajustada para ${getRpgDifficultyMeta(diff).label}.`);
+  }
+
+  function selectChapter(chapterIndex: number) {
+    const chapter = RPG_CHAPTERS[chapterIndex];
+    if (!chapter) return;
+
+    const chapterCompleted = rpg().completedQuests.includes(chapter.questId);
+    const prerequisitesCompleted = RPG_CHAPTERS.slice(0, chapterIndex).every((previous) =>
+      rpg().completedQuests.includes(previous.questId)
+    );
+    if (chapterCompleted || !prerequisitesCompleted) return;
+
+    const updated: RpgProgressSnapshot = { ...rpg(), chapterIndex, areaIndex: 0 };
+    setRpg(updated);
+    setQuestAccepted(false);
+    setCombatEnded('idle');
+    setActiveSkill(null);
+    setTypedInput('');
+    const saved = saveRpgProgressToState(sandbox(), updated);
+    setSandbox(saved.next);
+    setActiveScreen('adventure');
+    pushLog(`Capítulo selecionado: ${chapter.title}.`);
   }
 
   function startAreaEncounter(areaIndex: number, chIndex = rpg().chapterIndex) {
@@ -354,8 +378,14 @@ export default function RpgApp() {
       return;
     }
 
-    // Move to next chapter if available
-    const nextChapter = (rpg().chapterIndex + 1) % RPG_CHAPTERS.length;
+    // Continue only when another chapter exists; never wrap the campaign to its beginning.
+    const nextChapter = rpg().chapterIndex + 1;
+    if (nextChapter >= RPG_CHAPTERS.length) {
+      setActiveScreen('campaign');
+      pushLog('Você chegou ao último capítulo disponível. Seu progresso foi mantido.');
+      return;
+    }
+
     setQuestAccepted(false);
     syncPlayerMaxHp(rpg().selectedClass, rpg().difficulty);
     const updated = { ...rpg(), chapterIndex: nextChapter, areaIndex: 0 };
@@ -373,6 +403,33 @@ export default function RpgApp() {
 
   return (
     <div class="space-y-6">
+      <nav class="rpg-screen-nav" aria-label="Telas do RPG">
+        <button
+          type="button"
+          aria-pressed={activeScreen() === 'campaign' ? 'true' : 'false'}
+          onClick={() => setActiveScreen('campaign')}
+        >
+          Campanha
+        </button>
+        <button
+          type="button"
+          aria-pressed={activeScreen() === 'adventure' ? 'true' : 'false'}
+          onClick={() => setActiveScreen('adventure')}
+        >
+          Aventura e combate
+        </button>
+      </nav>
+
+      <div hidden={activeScreen() !== 'campaign'}>
+        <RpgCampaign
+          rpgProgress={rpg()}
+          onContinueAdventure={() => setActiveScreen('adventure')}
+          onEnterChapter={selectChapter}
+        />
+      </div>
+
+      <Show when={activeScreen() === 'adventure'}>
+        <>
       <div class="botanical-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-6 tabular-nums">
           <div class="flex items-center gap-2.5">
@@ -688,13 +745,27 @@ export default function RpgApp() {
                         XP validado aplicado ao progresso. Habilidades novas são desbloqueadas deterministicamente ao atingir 60 XP.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={advanceAfterVictory}
-                      class="px-5 py-2.5 rounded-lg bg-[#1c6b3f] hover:bg-[#145330] text-white text-sm font-semibold whitespace-nowrap"
-                    >
-                      Avançar na Aventura
-                    </button>
+                    <Show when={rpg().chapterIndex + 1 < RPG_CHAPTERS.length}>
+                      <button
+                        type="button"
+                        onClick={advanceAfterVictory}
+                        class="px-5 py-2.5 rounded-lg bg-[#1c6b3f] hover:bg-[#145330] text-white text-sm font-semibold whitespace-nowrap"
+                      >
+                        Avançar na Aventura
+                      </button>
+                    </Show>
+                    <Show when={rpg().chapterIndex + 1 >= RPG_CHAPTERS.length}>
+                      <div class="flex flex-wrap items-center gap-3">
+                        <p class="text-xs text-[#28533b]">Você chegou ao último capítulo disponível.</p>
+                        <button
+                          type="button"
+                          onClick={() => setActiveScreen('campaign')}
+                          class="px-5 py-2.5 rounded-lg border border-[#7db98b] bg-white text-[#1c6b3f] text-sm font-semibold whitespace-nowrap hover:bg-[#f1faf3]"
+                        >
+                          Ver mapa da campanha
+                        </button>
+                      </div>
+                    </Show>
                   </div>
                 </Show>
 
@@ -764,6 +835,8 @@ export default function RpgApp() {
           </div>
         </aside>
       </div>
+        </>
+      </Show>
     </div>
   );
 }

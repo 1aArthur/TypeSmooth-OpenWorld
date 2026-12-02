@@ -156,7 +156,7 @@ pub async fn complete_journey_level(
         "SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
     )
     .bind(auth.user_id)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     if current_rev != body.expected_revision {
@@ -168,7 +168,7 @@ pub async fn complete_journey_level(
     )
     .bind(auth.user_id)
     .bind(&body.level_id)
-    .fetch_optional(&mut **tx)
+    .fetch_optional(&mut *tx)
     .await?;
 
     let stars: i16 = if body.wpm >= 42 && body.accuracy >= 96 {
@@ -186,7 +186,7 @@ pub async fn complete_journey_level(
             "UPDATE player_economy SET revision = revision + 1, updated_at = NOW() WHERE user_id = $1",
         )
         .bind(auth.user_id)
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
         (0, 0)
     };
@@ -208,7 +208,7 @@ pub async fn complete_journey_level(
     .bind(body.wpm)
     .bind(body.accuracy)
     .bind(stars)
-    .execute(&mut **tx)
+    .execute(&mut *tx)
     .await?;
 
     let economy = load_economy_snapshot(&mut tx, auth.user_id).await?;
@@ -271,7 +271,7 @@ pub async fn upsert_book_progress(
     )
     .bind(auth.user_id)
     .bind(&book_id)
-    .fetch_optional(&mut **tx)
+    .fetch_optional(&mut *tx)
     .await?;
 
     if let Some(rev) = existing_rev {
@@ -302,7 +302,7 @@ pub async fn upsert_book_progress(
     .bind(body.best_wpm)
     .bind(body.best_accuracy)
     .bind(&body.completed_chapters)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let response = BookProgressResponse {
@@ -377,7 +377,7 @@ pub async fn record_speed_metric(
     .bind(body.wpm)
     .bind(body.accuracy)
     .bind(body.error_count)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let response = SpeedMetricResponse {
@@ -472,7 +472,7 @@ pub async fn upsert_studio_project(
         "SELECT owner_id, revision FROM studio_projects WHERE id = $1 FOR UPDATE",
     )
     .bind(project_id)
-    .fetch_optional(&mut **tx)
+    .fetch_optional(&mut *tx)
     .await?;
 
     if let Some((owner_id, rev)) = existing {
@@ -503,7 +503,7 @@ pub async fn upsert_studio_project(
     .bind(title)
     .bind(&body.active_mode)
     .bind(&body.scene_json)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let dto = StudioProjectDto {
@@ -586,10 +586,6 @@ pub struct GameSessionResponse {
     pub granted_xp: i64,
     pub granted_crystals: i64,
     pub economy: EconomySnapshot,
-}
-
-pub fn validate_rpg_reward_cap(xp: i64, crystals: i64) -> (i64, i64) {
-    (xp.clamp(0, 150), crystals.clamp(0, 40))
 }
 
 pub async fn get_rpg_progress(
@@ -696,7 +692,7 @@ pub async fn upsert_rpg_progress(
     let existing_rev: Option<i64> =
         sqlx::query_scalar("SELECT revision FROM rpg_progress WHERE user_id = $1 FOR UPDATE")
             .bind(auth.user_id)
-            .fetch_optional(&mut **tx)
+            .fetch_optional(&mut *tx)
             .await?;
 
     if let Some(rev) = existing_rev {
@@ -705,12 +701,9 @@ pub async fn upsert_rpg_progress(
         }
     }
 
-    let (cap_xp, cap_crystals) =
-        validate_rpg_reward_cap(body.reward_claim_xp, body.reward_claim_crystals);
-    if cap_xp > 0 || cap_crystals > 0 {
-        settle_energy_in_tx(&mut tx, auth.user_id).await?;
-        apply_validated_reward_in_tx(&mut tx, auth.user_id, cap_xp, cap_crystals).await?;
-    }
+    // Keep accepting the legacy fields for wire compatibility, but never credit
+    // authoritative XP/crystals from client-claimed values. There is no server-side
+    // RPG completion ledger to validate these claims yet.
 
     let next_rev: i64 = sqlx::query_scalar(
         r#"
@@ -746,7 +739,7 @@ pub async fn upsert_rpg_progress(
     .bind(&body.defeated_bosses)
     .bind(body.best_wpm)
     .bind(body.best_accuracy)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let dto = RpgProgressDto {
@@ -811,7 +804,7 @@ pub async fn record_game_session(
         "SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
     )
     .bind(auth.user_id)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     if current_rev != body.expected_revision {
@@ -833,7 +826,7 @@ pub async fn record_game_session(
             "UPDATE player_economy SET revision = revision + 1, updated_at = NOW() WHERE user_id = $1",
         )
         .bind(auth.user_id)
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
         (0, 0)
     };
@@ -859,7 +852,7 @@ pub async fn record_game_session(
     .bind(body.errors)
     .bind(granted_xp)
     .bind(granted_crystals)
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await?;
 
     let economy = load_economy_snapshot(&mut tx, auth.user_id).await?;
@@ -885,4 +878,3 @@ pub async fn record_game_session(
 
     Ok(json_with_status(StatusCode::CREATED, response))
 }
-
