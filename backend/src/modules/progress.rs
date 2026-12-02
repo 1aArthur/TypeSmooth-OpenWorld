@@ -3,6 +3,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     Json,
 };
+use chrono::{NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -29,6 +30,8 @@ pub struct JourneyCompletionRequest {
     pub wpm: i32,
     pub accuracy: i32,
     pub expected_revision: i64,
+    #[serde(default)]
+    pub local_date: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -151,11 +154,22 @@ pub async fn complete_journey_level(
     let key_hash = extract_idempotency_key_hash(&headers)?;
 
     if !is_valid_level_id(&body.level_id) || body.content_version != "1.0.0" {
-        return Err(AppError::BadRequest("Identificador de nível ou contentVersion inválido."));
+        return Err(AppError::BadRequest(
+            "Identificador de nível ou contentVersion inválido.",
+        ));
     }
     if !(0..=300).contains(&body.wpm) || !(0..=100).contains(&body.accuracy) {
-        return Err(AppError::BadRequest("Métricas fora dos limites permitidos."));
+        return Err(AppError::BadRequest(
+            "Métricas fora dos limites permitidos.",
+        ));
     }
+    let local_date = match body.local_date.as_deref() {
+        Some(value) => NaiveDate::parse_from_str(value, "%Y-%m-%d")
+            .ok()
+            .filter(|date| date.format("%Y-%m-%d").to_string() == value)
+            .ok_or(AppError::BadRequest("Data local da missão inválida."))?,
+        None => Utc::now().date_naive(),
+    };
 
     let mut tx = state.db.begin().await?;
     if let Some((status, cached)) = lookup_idempotent_response::<JourneyCompletionResponse>(
@@ -171,12 +185,11 @@ pub async fn complete_journey_level(
     }
 
     settle_energy_in_tx(&mut tx, auth.user_id).await?;
-    let current_rev: i64 = sqlx::query_scalar(
-        "SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
-    )
-    .bind(auth.user_id)
-    .fetch_one(&mut *tx)
-    .await?;
+    let current_rev: i64 =
+        sqlx::query_scalar("SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE")
+            .bind(auth.user_id)
+            .fetch_one(&mut *tx)
+            .await?;
 
     if current_rev != body.expected_revision {
         return Err(AppError::Conflict);
@@ -230,6 +243,20 @@ pub async fn complete_journey_level(
     .execute(&mut *tx)
     .await?;
 
+    sqlx::query(
+        r#"
+        INSERT INTO journey_daily_completions (user_id, local_date, level_id)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (user_id, local_date, level_id)
+        DO UPDATE SET completed_at = NOW()
+        "#,
+    )
+    .bind(auth.user_id)
+    .bind(local_date)
+    .bind(&body.level_id)
+    .execute(&mut *tx)
+    .await?;
+
     let economy = load_economy_snapshot(&mut tx, auth.user_id).await?;
     let response = JourneyCompletionResponse {
         level_id: body.level_id,
@@ -265,7 +292,9 @@ pub async fn upsert_book_progress(
     let key_hash = extract_idempotency_key_hash(&headers)?;
 
     if book_id.is_empty() || book_id.len() > 64 || body.chapter_index < 0 || body.char_offset < 0 {
-        return Err(AppError::BadRequest("Parâmetros de progresso do livro inválidos."));
+        return Err(AppError::BadRequest(
+            "Parâmetros de progresso do livro inválidos.",
+        ));
     }
     if !(0..=300).contains(&body.best_wpm) || !(0..=100).contains(&body.best_accuracy) {
         return Err(AppError::BadRequest("Métricas de leitura inválidas."));
@@ -474,7 +503,9 @@ pub async fn upsert_studio_project(
     }
     let title = body.title.trim();
     if title.is_empty() || title.chars().count() > 80 {
-        return Err(AppError::BadRequest("Título deve ter entre 1 e 80 caracteres."));
+        return Err(AppError::BadRequest(
+            "Título deve ter entre 1 e 80 caracteres.",
+        ));
     }
 
     let endpoint = format!("/studio/projects/{project_id}");
@@ -496,7 +527,9 @@ pub async fn upsert_studio_project(
 
     if let Some((owner_id, rev)) = existing {
         if owner_id != auth.user_id {
-            return Err(AppError::Forbidden("Acesso negado ao projeto de outro usuário."));
+            return Err(AppError::Forbidden(
+                "Acesso negado ao projeto de outro usuário.",
+            ));
         }
         if rev != body.expected_revision {
             return Err(AppError::Conflict);
@@ -683,10 +716,16 @@ pub async fn upsert_rpg_progress(
     enforce_rate_limit(&state, "rpg", &auth.user_id.to_string(), 40, 60).await?;
     let key_hash = extract_idempotency_key_hash(&headers)?;
 
-    if !matches!(body.selected_class.as_str(), "guerreiro" | "mago" | "arqueiro") {
+    if !matches!(
+        body.selected_class.as_str(),
+        "guerreiro" | "mago" | "arqueiro"
+    ) {
         return Err(AppError::BadRequest("Classe de RPG inválida."));
     }
-    if !matches!(body.difficulty.as_str(), "acessivel" | "aventura" | "heroico") {
+    if !matches!(
+        body.difficulty.as_str(),
+        "acessivel" | "aventura" | "heroico"
+    ) {
         return Err(AppError::BadRequest("Dificuldade de RPG inválida."));
     }
     if !(0..=10).contains(&body.chapter_index)
@@ -695,7 +734,9 @@ pub async fn upsert_rpg_progress(
         || !(0..=100).contains(&body.best_accuracy)
         || body.xp_total < 0
     {
-        return Err(AppError::BadRequest("Parâmetros de progresso do RPG inválidos."));
+        return Err(AppError::BadRequest(
+            "Parâmetros de progresso do RPG inválidos.",
+        ));
     }
 
     let endpoint = "/rpg/progress";
@@ -775,8 +816,15 @@ pub async fn upsert_rpg_progress(
         revision: next_rev,
     };
 
-    save_idempotent_response(&mut tx, auth.user_id, endpoint, &key_hash, StatusCode::OK, &dto)
-        .await?;
+    save_idempotent_response(
+        &mut tx,
+        auth.user_id,
+        endpoint,
+        &key_hash,
+        StatusCode::OK,
+        &dto,
+    )
+    .await?;
     tx.commit().await?;
 
     Ok(json_with_status(StatusCode::OK, dto))
@@ -810,21 +858,24 @@ pub async fn record_game_session(
 
     let endpoint = "/games/sessions";
     let mut tx = state.db.begin().await?;
-    if let Some((status, cached)) =
-        lookup_idempotent_response::<GameSessionResponse>(&mut tx, auth.user_id, endpoint, &key_hash)
-            .await?
+    if let Some((status, cached)) = lookup_idempotent_response::<GameSessionResponse>(
+        &mut tx,
+        auth.user_id,
+        endpoint,
+        &key_hash,
+    )
+    .await?
     {
         tx.commit().await?;
         return Ok(json_with_status(status, cached));
     }
 
     settle_energy_in_tx(&mut tx, auth.user_id).await?;
-    let current_rev: i64 = sqlx::query_scalar(
-        "SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
-    )
-    .bind(auth.user_id)
-    .fetch_one(&mut *tx)
-    .await?;
+    let current_rev: i64 =
+        sqlx::query_scalar("SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE")
+            .bind(auth.user_id)
+            .fetch_one(&mut *tx)
+            .await?;
 
     if current_rev != body.expected_revision {
         return Err(AppError::Conflict);

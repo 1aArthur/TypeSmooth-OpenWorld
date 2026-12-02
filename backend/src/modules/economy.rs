@@ -22,7 +22,6 @@ pub const ENERGY_REGEN_SECONDS: i64 = 3600;
 pub const MANUAL_BOOST_DURATION_SECONDS: i64 = 1800;
 pub const MANUAL_BOOST_TICK_SECONDS: i64 = 720;
 pub const MANUAL_BOOST_MAX_GAIN: i32 = 2;
-
 const APPROVED_XP_MULTIPLIERS: &[f64] = &[1.05, 1.10, 1.15, 1.20];
 const APPROVED_CRYSTAL_MULTIPLIERS: &[f64] = &[1.05, 1.10, 1.15, 1.20, 1.25];
 
@@ -55,16 +54,163 @@ pub struct CatalogItem {
 }
 
 pub const COSMETIC_CATALOG: &[CatalogItem] = &[
-    CatalogItem { id: "chassis-brisa", slot: "chassis", cost_crystals: 0 },
-    CatalogItem { id: "chassis-cometa", slot: "chassis", cost_crystals: 120 },
-    CatalogItem { id: "chassis-titaneo", slot: "chassis", cost_crystals: 240 },
-    CatalogItem { id: "paint-cobalto", slot: "paint", cost_crystals: 0 },
-    CatalogItem { id: "paint-ambar", slot: "paint", cost_crystals: 80 },
-    CatalogItem { id: "paint-esmeralda", slot: "paint", cost_crystals: 110 },
-    CatalogItem { id: "wheels-padrao", slot: "wheels", cost_crystals: 0 },
-    CatalogItem { id: "wheels-turbina", slot: "wheels", cost_crystals: 95 },
-    CatalogItem { id: "wheels-runa", slot: "wheels", cost_crystals: 160 },
+    CatalogItem {
+        id: "chassis-brisa",
+        slot: "chassis",
+        cost_crystals: 0,
+    },
+    CatalogItem {
+        id: "chassis-cometa",
+        slot: "chassis",
+        cost_crystals: 120,
+    },
+    CatalogItem {
+        id: "chassis-titaneo",
+        slot: "chassis",
+        cost_crystals: 240,
+    },
+    CatalogItem {
+        id: "chassis-horizonte",
+        slot: "chassis",
+        cost_crystals: 240,
+    },
+    CatalogItem {
+        id: "paint-cobalto",
+        slot: "paint",
+        cost_crystals: 0,
+    },
+    CatalogItem {
+        id: "paint-ambar",
+        slot: "paint",
+        cost_crystals: 80,
+    },
+    CatalogItem {
+        id: "paint-esmeralda",
+        slot: "paint",
+        cost_crystals: 80,
+    },
+    CatalogItem {
+        id: "paint-ocre",
+        slot: "paint",
+        cost_crystals: 110,
+    },
+    CatalogItem {
+        id: "wheels-padrao",
+        slot: "wheels",
+        cost_crystals: 0,
+    },
+    CatalogItem {
+        id: "wheels-turbina",
+        slot: "wheels",
+        cost_crystals: 150,
+    },
+    CatalogItem {
+        id: "wheels-runa",
+        slot: "wheels",
+        cost_crystals: 160,
+    },
+    CatalogItem {
+        id: "avatar-frame-classic",
+        slot: "avatarFrame",
+        cost_crystals: 0,
+    },
+    CatalogItem {
+        id: "avatar-frame-ember",
+        slot: "avatarFrame",
+        cost_crystals: 60,
+    },
+    CatalogItem {
+        id: "avatar-frame-cosmic",
+        slot: "avatarFrame",
+        cost_crystals: 110,
+    },
+    CatalogItem {
+        id: "avatar-frame-mint",
+        slot: "avatarFrame",
+        cost_crystals: 175,
+    },
+    CatalogItem {
+        id: "name-effect-none",
+        slot: "nameEffect",
+        cost_crystals: 0,
+    },
+    CatalogItem {
+        id: "name-effect-ember",
+        slot: "nameEffect",
+        cost_crystals: 80,
+    },
+    CatalogItem {
+        id: "name-effect-cosmic",
+        slot: "nameEffect",
+        cost_crystals: 115,
+    },
+    CatalogItem {
+        id: "name-effect-neon",
+        slot: "nameEffect",
+        cost_crystals: 100,
+    },
+    CatalogItem {
+        id: "name-effect-rgb-spectrum",
+        slot: "nameEffect",
+        cost_crystals: 190,
+    },
+    CatalogItem {
+        id: "name-effect-rgb-wave",
+        slot: "nameEffect",
+        cost_crystals: 210,
+    },
+    CatalogItem {
+        id: "name-effect-rgb-pulse",
+        slot: "nameEffect",
+        cost_crystals: 230,
+    },
+    CatalogItem {
+        id: "name-effect-mint",
+        slot: "nameEffect",
+        cost_crystals: 75,
+    },
+    CatalogItem {
+        id: "typing-title-none",
+        slot: "title",
+        cost_crystals: 0,
+    },
+    CatalogItem {
+        id: "typing-title-journey-starter",
+        slot: "title",
+        cost_crystals: 45,
+    },
+    CatalogItem {
+        id: "typing-title-key-guardian",
+        slot: "title",
+        cost_crystals: 95,
+    },
+    CatalogItem {
+        id: "typing-title-world-legend",
+        slot: "title",
+        cost_crystals: 180,
+    },
 ];
+
+fn required_journey_clears(cosmetic_id: &str) -> i64 {
+    match cosmetic_id {
+        "typing-title-journey-starter" => 5,
+        "typing-title-key-guardian" => 15,
+        "typing-title-world-legend" => 35,
+        _ => 0,
+    }
+}
+
+fn equipped_column(slot: &str) -> Result<&'static str, AppError> {
+    match slot {
+        "chassis" => Ok("equipped_chassis"),
+        "paint" => Ok("equipped_paint"),
+        "wheels" => Ok("equipped_wheels"),
+        "avatarFrame" => Ok("equipped_avatar_frame"),
+        "nameEffect" => Ok("equipped_name_effect"),
+        "title" => Ok("equipped_title"),
+        _ => Err(AppError::BadRequest("Slot cosmético inválido.")),
+    }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -72,6 +218,9 @@ pub struct EquippedCosmetics {
     pub chassis_id: String,
     pub paint_id: String,
     pub wheels_id: String,
+    pub avatar_frame_id: String,
+    pub name_effect_id: String,
+    pub title_id: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -119,7 +268,16 @@ pub async fn settle_energy_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     user_id: Uuid,
 ) -> Result<(), AppError> {
-    let row = sqlx::query_as::<_, (i32, DateTime<Utc>, Option<DateTime<Utc>>, i32, Option<DateTime<Utc>>)>(
+    let row = sqlx::query_as::<
+        _,
+        (
+            i32,
+            DateTime<Utc>,
+            Option<DateTime<Utc>>,
+            i32,
+            Option<DateTime<Utc>>,
+        ),
+    >(
         r#"
         SELECT energy, last_energy_regen_at, manual_boost_active_until,
                manual_boost_generated_count, manual_boost_last_tick_at
@@ -163,7 +321,8 @@ pub async fn settle_energy_in_tx(
                 energy += ticks_to_grant;
                 boost_count += ticks_to_grant;
                 boost_last_tick = Some(
-                    last_tick + Duration::seconds(ticks_to_grant as i64 * MANUAL_BOOST_TICK_SECONDS),
+                    last_tick
+                        + Duration::seconds(ticks_to_grant as i64 * MANUAL_BOOST_TICK_SECONDS),
                 );
             }
         }
@@ -213,12 +372,16 @@ pub async fn load_economy_snapshot(
             String,
             String,
             String,
+            String,
+            String,
+            String,
             i64,
         ),
     >(
         r#"
         SELECT crystals, xp, energy, manual_boost_active_until, manual_boost_generated_count,
-               equipped_chassis, equipped_paint, equipped_wheels, revision
+               equipped_chassis, equipped_paint, equipped_wheels,
+               equipped_avatar_frame, equipped_name_effect, equipped_title, revision
         FROM player_economy
         WHERE user_id = $1
         "#,
@@ -246,8 +409,11 @@ pub async fn load_economy_snapshot(
             chassis_id: row.5,
             paint_id: row.6,
             wheels_id: row.7,
+            avatar_frame_id: row.8,
+            name_effect_id: row.9,
+            title_id: row.10,
         },
-        revision: row.8,
+        revision: row.11,
     })
 }
 
@@ -364,9 +530,13 @@ pub async fn activate_manual_boost(
     let key_hash = extract_idempotency_key_hash(&headers)?;
 
     let mut tx = state.db.begin().await?;
-    if let Some((status, cached)) =
-        lookup_idempotent_response::<EconomySnapshot>(&mut tx, auth.user_id, "/economy/boost", &key_hash)
-            .await?
+    if let Some((status, cached)) = lookup_idempotent_response::<EconomySnapshot>(
+        &mut tx,
+        auth.user_id,
+        "/economy/boost",
+        &key_hash,
+    )
+    .await?
     {
         tx.commit().await?;
         return Ok(json_with_status(status, cached));
@@ -453,7 +623,9 @@ pub async fn purchase_cosmetic(
     let item = COSMETIC_CATALOG
         .iter()
         .find(|c| c.id == body.item_id)
-        .ok_or(AppError::BadRequest("Item cosmético inexistente no catálogo oficial."))?;
+        .ok_or(AppError::BadRequest(
+            "Item cosmético inexistente no catálogo oficial.",
+        ))?;
 
     let mut tx = state.db.begin().await?;
     if let Some((status, cached)) = lookup_idempotent_response::<EconomySnapshot>(
@@ -469,6 +641,20 @@ pub async fn purchase_cosmetic(
     }
 
     settle_energy_in_tx(&mut tx, auth.user_id).await?;
+
+    let required_clears = required_journey_clears(item.id);
+    if required_clears > 0 {
+        let completed_clears: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM journey_completions WHERE user_id = $1")
+                .bind(auth.user_id)
+                .fetch_one(&mut *tx)
+                .await?;
+        if completed_clears < required_clears {
+            return Err(AppError::BadRequest(
+                "Complete mais níveis da Jornada antes de adquirir este título.",
+            ));
+        }
+    }
 
     let row = sqlx::query_as::<_, (i64, i64)>(
         "SELECT crystals, revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
@@ -502,11 +688,7 @@ pub async fn purchase_cosmetic(
         .execute(&mut *tx)
         .await?;
 
-    let equip_col = match item.slot {
-        "chassis" => "equipped_chassis",
-        "paint" => "equipped_paint",
-        _ => "equipped_wheels",
-    };
+    let equip_col = equipped_column(item.slot)?;
 
     let sql = format!(
         "UPDATE player_economy SET crystals = crystals - $2, {equip_col} = $3, revision = revision + 1, updated_at = NOW() WHERE user_id = $1"
@@ -548,20 +730,23 @@ pub async fn equip_cosmetic(
         .ok_or(AppError::BadRequest("Cosmético desconhecido."))?;
 
     let mut tx = state.db.begin().await?;
-    if let Some((status, cached)) =
-        lookup_idempotent_response::<EconomySnapshot>(&mut tx, auth.user_id, "/economy/equip", &key_hash)
-            .await?
+    if let Some((status, cached)) = lookup_idempotent_response::<EconomySnapshot>(
+        &mut tx,
+        auth.user_id,
+        "/economy/equip",
+        &key_hash,
+    )
+    .await?
     {
         tx.commit().await?;
         return Ok(json_with_status(status, cached));
     }
 
-    let rev: i64 = sqlx::query_scalar(
-        "SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE",
-    )
-    .bind(auth.user_id)
-    .fetch_one(&mut *tx)
-    .await?;
+    let rev: i64 =
+        sqlx::query_scalar("SELECT revision FROM player_economy WHERE user_id = $1 FOR UPDATE")
+            .bind(auth.user_id)
+            .fetch_one(&mut *tx)
+            .await?;
 
     if rev != body.expected_revision {
         return Err(AppError::Conflict);
@@ -579,11 +764,7 @@ pub async fn equip_cosmetic(
         return Err(AppError::Forbidden("Você não possui este cosmético."));
     }
 
-    let equip_col = match item.slot {
-        "chassis" => "equipped_chassis",
-        "paint" => "equipped_paint",
-        _ => "equipped_wheels",
-    };
+    let equip_col = equipped_column(item.slot)?;
     let sql = format!(
         "UPDATE player_economy SET {equip_col} = $2, revision = revision + 1, updated_at = NOW() WHERE user_id = $1"
     );

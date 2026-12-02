@@ -103,7 +103,7 @@ test('Economia: regeneração 1/h até 20, boost 5x 30min +1/12min máx +2, sem 
   assert.equal(settledEnd.energy, 12); // máximo +2, mesmo se 30/12 > 2
 });
 
-test('Economia: recompensas locais usam a base e preservam regras de loja/minigames', () => {
+test('Economia: recompensas locais usam a base; multiplicadores ficam no servidor', () => {
   const t0 = 1_700_000_000_000;
   let state = createInitialEconomyState(t0);
   assert.equal(state.xpBoosterQueue.length, 0);
@@ -127,7 +127,7 @@ test('Economia: recompensas locais usam a base e preservam regras de loja/miniga
     ],
   };
 
-  // Filas legadas não multiplicam recompensas no sandbox.
+  // Filas legadas não multiplicam recompensas no sandbox; o servidor valida os bônus.
   const reward = applyValidatedReward(state, 100, 20);
   assert.equal(reward.grantedXp, 100);
   assert.equal(reward.grantedCrystals, 20);
@@ -156,8 +156,9 @@ test('Economia: recompensas locais usam a base e preservam regras de loja/miniga
 test('Privacidade e menores: salas privadas com amigos, chat 1:1 bloqueado e redação Jogador #N', () => {
   assert.equal(canJoinPublicMatchmaking('under18'), false);
   assert.equal(canJoinPublicMatchmaking('adult'), true);
-  assert.equal(canUsePrivateEmojiChat('under18'), false);
-  assert.equal(canUsePrivateEmojiChat('adult'), true);
+  assert.equal(canUsePrivateEmojiChat('under18', true), false);
+  assert.equal(canUsePrivateEmojiChat('adult', false), false);
+  assert.equal(canUsePrivateEmojiChat('adult', true), true);
 
   const relations = [
     { userId: 'u-amigo', displayName: 'Bia', status: 'accepted' as const, blocked: false },
@@ -432,4 +433,24 @@ test('Type RPG Fight: precisão controla turno, bônus de velocidade <= +20% e q
     enemyCharging: true,
   });
   assert.equal(breakTurn.brokeCharge, true);
+});
+
+
+test('CodingLab oferece uma trilha ampla e progressiva nas oito linguagens', async () => {
+  const { CODING_CHALLENGES } = await import('./studio.ts');
+  const ids = CODING_CHALLENGES.map((challenge) => challenge.id);
+
+  assert.ok(CODING_CHALLENGES.length >= 100);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(CODING_CHALLENGES.every((challenge) => challenge.title.trim() && challenge.description.trim() && challenge.code.trim()));
+
+  const languages = ['HTML', 'CSS', 'JavaScript', 'Python', 'Rust', 'TypeScript', 'SQL', 'Astro'] as const;
+  const levels = ['iniciante', 'intermediario', 'avancado'] as const;
+  for (const language of languages) {
+    const challenges = CODING_CHALLENGES.filter((challenge) => challenge.language === language);
+    assert.ok(challenges.length >= 12, `${language} precisa de ao menos 12 desafios`);
+    for (const level of levels) {
+      assert.ok(challenges.some((challenge) => challenge.difficulty === level), `${language} precisa cobrir ${level}`);
+    }
+  }
 });

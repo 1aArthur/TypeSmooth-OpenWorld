@@ -21,6 +21,7 @@ import {
   syncWithBackendOrSandbox,
   type AppPersistedSandbox,
 } from '../lib/store.ts';
+import DailyMissionTracker from './DailyMissionTracker.tsx';
 import { AppIcon } from './Icons.tsx';
 
 const UNIT_ORDER: NurseryUnitKind[] = [
@@ -507,6 +508,7 @@ export default function NurseryApp() {
 
   return (
     <div class="space-y-4">
+      <DailyMissionTracker isPlaying={() => game().phase === 'playing'} />
       <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-6 tabular-nums">
           <div class="flex items-center gap-2.5">

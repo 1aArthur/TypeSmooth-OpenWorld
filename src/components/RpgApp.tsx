@@ -20,6 +20,7 @@ import {
   syncWithBackendOrSandbox,
   type AppPersistedSandbox,
 } from '../lib/store.ts';
+import DailyMissionTracker from './DailyMissionTracker.tsx';
 import { AppIcon, KeycapIcon } from './Icons.tsx';
 import RpgCampaign from './RpgCampaign.tsx';
 
@@ -409,6 +410,9 @@ export default function RpgApp() {
 
   return (
     <div class="space-y-6">
+      <DailyMissionTracker
+        isPlaying={() => activeScreen() === 'adventure' && questAccepted() && combatEnded() === 'idle'}
+      />
       <nav class="rpg-screen-nav" aria-label="Telas do RPG">
         <button
           type="button"

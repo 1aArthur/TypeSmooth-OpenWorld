@@ -79,7 +79,7 @@ export interface TypingMetrics {
 export interface BoosterItem {
   id: string;
   kind: 'xp' | 'crystals';
-  multiplier: number; // e.g., 1.5 or 2.0
+  multiplier: number; // Accepted factors are allowlisted by the server.
   remainingSeconds: number;
   sourceLabel: string;
 }
@@ -100,19 +100,23 @@ export interface EconomyState {
     chassisId: string;
     paintId: string;
     wheelsId: string;
+    avatarFrameId: string;
+    nameEffectId: string;
+    titleId: string;
   };
   revision: number;
 }
 
 export interface CosmeticItem {
   id: string;
-  slot: 'chassis' | 'paint' | 'wheels';
+  slot: 'chassis' | 'paint' | 'wheels' | 'avatarFrame' | 'nameEffect' | 'title';
   name: string;
   description: string;
   effectLabel: string;
   costCrystals: number;
   colorHex: string;
   authorTeam: 'Equipe TypeSmooth';
+  journeyClearsRequired?: number;
 }
 
 export interface FriendRelation {
@@ -190,7 +194,7 @@ export interface UserProfile {
   userId: string;
   displayName: string;
   ageTier: AgeTier;
-  ageTierSelfDeclared: true;
+  ageTierSelfDeclared: boolean;
   ageTierVerified: false;
   syncMode: SyncMode;
   revision: number;
@@ -216,4 +220,3 @@ export interface GameSessionRecord {
   crystalsEarned: number;
   recordedAt: string;
 }
-

@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { StudioBlock } from '../domain/types.ts';
+import {
+  GRAPHICS_QUALITY_CHANGE_EVENT,
+  loadGameSettings,
+  type GraphicsQuality,
+} from './game-settings.ts';
 
 function detectSoftwareWebGL(): boolean {
   const probe = document.createElement('canvas');
@@ -110,6 +115,13 @@ export function mountLazyStudio3D(
   initialBlocks: StudioBlock[]
 ): LazyStudio3DHandle {
   const isSoftwareGl = detectSoftwareWebGL();
+  let graphicsQuality = loadGameSettings().graphicsQuality;
+  const qualityProfile: Record<GraphicsQuality, { maxPixelRatio: number; shadows: boolean }> = {
+    low: { maxPixelRatio: 1, shadows: false },
+    balanced: { maxPixelRatio: 1.5, shadows: true },
+    high: { maxPixelRatio: 2, shadows: true },
+  };
+  const initialProfile = qualityProfile[graphicsQuality];
   const renderer = new THREE.WebGLRenderer({
     antialias: !isSoftwareGl,
     powerPreference: 'high-performance',
@@ -117,8 +129,8 @@ export function mountLazyStudio3D(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = !isSoftwareGl;
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, initialProfile.maxPixelRatio));
+  renderer.shadowMap.enabled = !isSoftwareGl && initialProfile.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const width = Math.max(320, container.clientWidth || 640);
@@ -147,7 +159,7 @@ export function mountLazyStudio3D(
 
   const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
   keyLight.position.set(5, 8, 4);
-  keyLight.castShadow = !isSoftwareGl;
+  keyLight.castShadow = !isSoftwareGl && initialProfile.shadows;
   keyLight.shadow.bias = -0.0005;
   keyLight.shadow.normalBias = 0.02;
   scene.add(keyLight);
@@ -223,6 +235,20 @@ export function mountLazyStudio3D(
     requestRender();
   }
 
+  const onGraphicsQualityChange = (event: Event) => {
+    const nextQuality = (event as CustomEvent<unknown>).detail;
+    if (nextQuality !== 'low' && nextQuality !== 'balanced' && nextQuality !== 'high') return;
+    graphicsQuality = nextQuality;
+    const profile = qualityProfile[graphicsQuality];
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, profile.maxPixelRatio));
+    renderer.shadowMap.enabled = !isSoftwareGl && profile.shadows;
+    keyLight.castShadow = !isSoftwareGl && profile.shadows;
+    renderer.shadowMap.needsUpdate = true;
+    renderer.setSize(width, height);
+    requestRender();
+  };
+  window.addEventListener(GRAPHICS_QUALITY_CHANGE_EVENT, onGraphicsQualityChange);
+
   rebuildBlocks(initialBlocks);
 
   const onResize = () => {
@@ -240,6 +266,7 @@ export function mountLazyStudio3D(
     dispose: () => {
       disposed = true;
       window.removeEventListener('resize', onResize);
+      window.removeEventListener(GRAPHICS_QUALITY_CHANGE_EVENT, onGraphicsQualityChange);
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       ground.geometry.dispose();

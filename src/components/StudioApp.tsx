@@ -3,6 +3,7 @@ import type { StudioBlock, StudioProject, StudioViewMode } from '../domain/types
 import { createDefaultStudioProject } from '../domain/studio.ts';
 import { loadLocalState, saveLocalState } from '../lib/store.ts';
 import type { LazyStudio3DHandle } from '../lib/studio3d.ts';
+import StudioChess from './StudioChess.tsx';
 
 const BLOCK_TEMPLATES: Array<{ kind: StudioBlock['kind']; label: string; color: string }> = [
   { kind: 'torre', label: 'Torre Prisma', color: '#1d4ed8' },
@@ -104,6 +105,7 @@ export default function StudioApp() {
 
   return (
     <div class="space-y-6">
+      <StudioChess />
       <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
@@ -113,7 +115,7 @@ export default function StudioApp() {
             <h2 class="text-xl font-bold text-slate-900 mt-0.5">{project().title}</h2>
           </div>
 
-          <div class="flex items-center gap-2" role="tablist" aria-label="Modo de visualização do Estúdio">
+          <div class="flex items-center gap-2" role="tablist" aria-label="Modo de visualização do Studio">
             <button
               type="button"
               role="tab"

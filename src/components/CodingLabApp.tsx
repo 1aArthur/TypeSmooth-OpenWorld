@@ -10,7 +10,18 @@ import {
   type AppPersistedSandbox,
 } from '../lib/store.ts';
 
-type LanguageFilter = 'Todas' | 'Rust' | 'TypeScript' | 'SQL' | 'Astro' | 'Python';
+type LanguageFilter = 'Todas' | 'HTML' | 'CSS' | 'JavaScript' | 'Rust' | 'TypeScript' | 'SQL' | 'Astro' | 'Python';
+
+const challengeFileExtensions: Record<CodingChallenge['language'], string> = {
+  HTML: 'html',
+  CSS: 'css',
+  JavaScript: 'js',
+  Rust: 'rs',
+  TypeScript: 'ts',
+  SQL: 'sql',
+  Astro: 'astro',
+  Python: 'py',
+};
 
 interface SimulatedPeer {
   id: string;
@@ -330,7 +341,7 @@ export default function CodingLabApp() {
       <div class="botanical-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[#a7d6b5]/60 pb-4">
           <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filtro por linguagem de programação">
-            <For each={['Todas', 'Rust', 'TypeScript', 'SQL', 'Astro', 'Python'] as LanguageFilter[]}>
+            <For each={['Todas', 'HTML', 'CSS', 'JavaScript', 'Python', 'Rust', 'TypeScript', 'SQL', 'Astro'] as LanguageFilter[]}>
               {(lang) => {
                 const count = createMemo(() =>
                   lang === 'Todas'
@@ -399,7 +410,7 @@ export default function CodingLabApp() {
         </div>
 
         {/* Grade de Desafios da Linguagem */}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-56 overflow-y-auto p-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-96 overflow-y-auto p-1">
           <For each={filteredChallenges()}>
             {(item) => {
               const isSelected = createMemo(() => selectedId() === item.id);
@@ -541,7 +552,7 @@ export default function CodingLabApp() {
                 <span class="w-3 h-3 rounded-full bg-[#e05252] inline-block"></span>
                 <span class="w-3 h-3 rounded-full bg-[#e5b83b] inline-block"></span>
                 <span class="w-3 h-3 rounded-full bg-[#48bb78] inline-block"></span>
-                <span class="ml-2 font-mono text-[11px] text-[#8fd2a3]">{challenge().language.toLowerCase()}_challenge.{challenge().language === 'Rust' ? 'rs' : challenge().language === 'TypeScript' ? 'ts' : challenge().language === 'SQL' ? 'sql' : challenge().language === 'Python' ? 'py' : 'astro'}</span>
+                <span class="ml-2 font-mono text-[11px] text-[#8fd2a3]">{challenge().language.toLowerCase()}_challenge.{challengeFileExtensions[challenge().language]}</span>
               </div>
               <span class="text-[11px] text-[#6ab985] font-mono">
                 {typed().length} / {challenge().code.length} caracteres

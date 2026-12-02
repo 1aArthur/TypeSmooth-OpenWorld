@@ -22,14 +22,28 @@ import { GARDEN_STAGES } from '../domain/garden.ts';
 import { NURSERY_STAGES } from '../domain/nursery.ts';
 import { createInitialRpgProgress, type RpgProgressSnapshot } from '../domain/rpg.ts';
 import { createDefaultStudioProject } from '../domain/studio.ts';
+import {
+  DEFAULT_DAILY_GOAL_TARGET,
+  getLocalDateKey,
+  isDailyGoalTarget,
+  type DailyGoalTarget,
+} from '../domain/daily-goal.ts';
 import { apiRequest, fetchServerSession } from './api.ts';
 
 const SANDBOX_STORAGE_KEY = 'tsow_local_sandbox_v1';
+const LEGACY_SOCIAL_FIXTURE_IDS = new Set([
+  'friend-sofia',
+  'friend-lucas',
+  'user-gabriel',
+  'user-helena',
+]);
 
 export interface AppPersistedSandbox {
   profile: UserProfile;
   economy: EconomyState;
   journeyCompletions: Record<string, JourneyCompletion>;
+  dailyGoalTarget: DailyGoalTarget;
+  dailyGoalTargetNeedsSync: boolean;
   bookProgress: Record<string, BookProgressRecord>;
   studioProject: StudioProject;
   relations: FriendRelation[];
@@ -63,34 +77,11 @@ function defaultSandbox(nowMs = Date.now()): AppPersistedSandbox {
     },
     economy: createInitialEconomyState(nowMs),
     journeyCompletions: {},
+    dailyGoalTarget: DEFAULT_DAILY_GOAL_TARGET,
+    dailyGoalTargetNeedsSync: false,
     bookProgress: {},
     studioProject: createDefaultStudioProject(),
-    relations: [
-      {
-        userId: 'friend-sofia',
-        displayName: 'Sofia L.',
-        status: 'accepted',
-        blocked: false,
-      },
-      {
-        userId: 'friend-lucas',
-        displayName: 'Lucas M.',
-        status: 'accepted',
-        blocked: false,
-      },
-      {
-        userId: 'user-gabriel',
-        displayName: 'Gabriel R.',
-        status: 'pending_incoming',
-        blocked: false,
-      },
-      {
-        userId: 'user-helena',
-        displayName: 'Helena T.',
-        status: 'following',
-        blocked: false,
-      },
-    ],
+    relations: [],
     speedBestWpm: 0,
     raceBestScores: [],
     nurseryBestScore: 0,
@@ -116,6 +107,10 @@ export function loadLocalState(): AppPersistedSandbox {
     const merged: AppPersistedSandbox = {
       ...base,
       ...parsed,
+      dailyGoalTarget: isDailyGoalTarget(parsed.dailyGoalTarget)
+        ? parsed.dailyGoalTarget
+        : base.dailyGoalTarget,
+      dailyGoalTargetNeedsSync: parsed.dailyGoalTargetNeedsSync === true,
       profile: {
         ...base.profile,
         ...parsed.profile,
@@ -126,11 +121,27 @@ export function loadLocalState(): AppPersistedSandbox {
         {
           ...base.economy,
           ...parsed.economy,
+          // Multipliers are authoritative only on the server; discard legacy demo queues.
           xpBoosterQueue: [],
           crystalBoosterQueue: [],
+          ownedCosmeticIds: Array.isArray(parsed.economy?.ownedCosmeticIds)
+            ? Array.from(new Set([...base.economy.ownedCosmeticIds, ...parsed.economy.ownedCosmeticIds]))
+            : base.economy.ownedCosmeticIds,
+          equippedCosmetics: {
+            ...base.economy.equippedCosmetics,
+            ...parsed.economy?.equippedCosmetics,
+          },
         },
         now
       ),
+      relations: Array.isArray(parsed.relations)
+        ? parsed.relations.filter(
+            (relation) =>
+              relation &&
+              typeof relation.userId === 'string' &&
+              !LEGACY_SOCIAL_FIXTURE_IDS.has(relation.userId)
+          )
+        : [],
       gardenProgress: {
         ...base.gardenProgress,
         ...parsed.gardenProgress,
@@ -159,7 +170,9 @@ export function loadLocalState(): AppPersistedSandbox {
       parsed.economy?.xpBoosterQueue,
       parsed.economy?.crystalBoosterQueue,
     ].some((queue) => Array.isArray(queue) && queue.length > 0);
-    if (hasPersistedBoosters) saveLocalState(merged);
+    const hasLegacyRelations =
+      Array.isArray(parsed.relations) && parsed.relations.length !== merged.relations.length;
+    if (hasPersistedBoosters || hasLegacyRelations) saveLocalState(merged);
     return merged;
   } catch {
     return defaultSandbox(now);
@@ -173,6 +186,15 @@ export function saveLocalState(state: AppPersistedSandbox): void {
   } catch {
     // ignore storage quota errors gracefully
   }
+}
+
+export function updateJourneyDailyGoalTarget(
+  current: AppPersistedSandbox,
+  target: DailyGoalTarget
+): AppPersistedSandbox {
+  const next = { ...current, dailyGoalTarget: target, dailyGoalTargetNeedsSync: true };
+  saveLocalState(next);
+  return next;
 }
 
 export async function syncWithBackendOrSandbox(): Promise<{
@@ -216,7 +238,10 @@ export async function syncWithBackendOrSandbox(): Promise<{
       manualBoostActiveUntilMs: server.economy.manualBoostActiveUntilMs,
       manualBoostGeneratedCount: server.economy.manualBoostGeneratedCount,
       ownedCosmeticIds: server.economy.ownedCosmeticIds,
-      equippedCosmetics: server.economy.equippedCosmetics,
+      equippedCosmetics: {
+        ...local.economy.equippedCosmetics,
+        ...server.economy.equippedCosmetics,
+      },
       revision: server.economy.revision,
     },
     rpgProgress: serverRpg,
@@ -276,6 +301,7 @@ export function recordJourneyCompletion(
         wpm,
         accuracy,
         expectedRevision: current.economy.revision,
+        localDate: getLocalDateKey(Date.now()),
       },
     }).catch(() => {});
   }
@@ -460,7 +486,12 @@ export function buyCosmeticInState(
   itemId: string
 ): { ok: true; next: AppPersistedSandbox } | { ok: false; reason: string } {
   const settled = settleEnergy(current.economy, Date.now());
-  const res = purchaseCosmetic(settled, itemId, current.profile.ageTier);
+  const res = purchaseCosmetic(
+    settled,
+    itemId,
+    current.profile.ageTier,
+    Object.keys(current.journeyCompletions).length
+  );
   if (!res.ok) return res;
   const next = { ...current, economy: res.state };
   saveLocalState(next);
@@ -498,4 +529,3 @@ export function updateProfileFields(
   saveLocalState(next);
   return next;
 }
-
