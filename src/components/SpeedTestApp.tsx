@@ -144,7 +144,7 @@ export default function SpeedTestApp() {
                   class={[
                     'px-3 py-1.5 rounded-lg text-xs font-semibold tabular-nums border transition-colors',
                     durationSec() === sec
-                      ? 'bg-blue-700 text-white border-blue-700'
+                      ? 'bg-emerald-700 text-white border-emerald-700'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50',
                   ]}
                 >
@@ -278,7 +278,7 @@ export default function SpeedTestApp() {
                   if (!replaying() && replayIndex() >= samples().length - 1) setReplayIndex(0);
                   setReplaying((r) => !r);
                 }}
-                class="px-4 py-2 rounded-lg bg-blue-700 text-white text-xs font-semibold hover:bg-blue-800"
+                class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800"
               >
                 {replaying() ? 'Pausar Replay' : 'Reproduzir Replay'}
               </button>
@@ -302,7 +302,7 @@ export default function SpeedTestApp() {
                     style={{ height: `${barHeight()}%` }}
                     class={[
                       'flex-1 min-w-1.5 rounded-t transition-colors',
-                      idx() === replayIndex() ? 'bg-blue-700' : 'bg-slate-300 hover:bg-slate-400',
+                      idx() === replayIndex() ? 'bg-emerald-700' : 'bg-slate-300 hover:bg-slate-400',
                     ]}
                   />
                 );

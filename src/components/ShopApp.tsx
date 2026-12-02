@@ -62,7 +62,7 @@ export default function ShopApp() {
           <button
             type="button"
             onClick={handleBoost}
-            class="px-4 py-2 rounded-lg bg-blue-700 text-white text-xs font-semibold hover:bg-blue-800"
+            class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800"
           >
             Ativar Boost Manual 5×
           </button>
@@ -166,7 +166,7 @@ export default function ShopApp() {
                           type="button"
                           disabled={isUnder18()}
                           onClick={() => handleBuy(item.id)}
-                          class="w-full px-3 py-2 rounded-lg bg-blue-700 disabled:bg-slate-300 text-white text-xs font-semibold hover:bg-blue-800"
+                          class="w-full px-3 py-2 rounded-lg bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-semibold hover:bg-emerald-800"
                         >
                           {isUnder18() ? 'Bloqueado (under18)' : `Adquirir (${item.costCrystals} cristais)`}
                         </button>

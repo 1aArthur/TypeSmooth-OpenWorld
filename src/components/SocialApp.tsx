@@ -171,7 +171,7 @@ export default function SocialApp() {
 
           <button
             type="submit"
-            class="px-5 py-2.5 rounded-lg bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800"
+            class="px-5 py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800"
           >
             Salvar Perfil
           </button>

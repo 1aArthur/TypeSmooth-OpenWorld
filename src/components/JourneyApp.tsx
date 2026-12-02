@@ -136,7 +136,7 @@ export default function JourneyApp() {
                   class={[
                     'w-full text-left px-3 py-2.5 rounded-lg text-sm transition-colors flex items-center justify-between gap-2',
                     selectedTrack() === track.trackIndex
-                      ? 'bg-blue-700 text-white font-semibold'
+                      ? 'bg-emerald-700 text-white font-semibold'
                       : 'bg-slate-50 text-slate-800 hover:bg-slate-100',
                   ]}
                 >
@@ -177,7 +177,7 @@ export default function JourneyApp() {
                       class={[
                         'px-3 py-1.5 rounded-lg text-xs font-semibold tabular-nums border transition-colors',
                         selectedLevelId() === lvl.id
-                          ? 'bg-blue-700 text-white border-blue-700'
+                          ? 'bg-emerald-700 text-white border-emerald-700'
                           : done()
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                             : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50',
@@ -254,7 +254,7 @@ export default function JourneyApp() {
               value={typedText()}
               onInput={(e) => handleTypingInput(e.currentTarget.value)}
               placeholder="Comece a digitar aqui..."
-              class="w-full px-4 py-3 rounded-lg border border-slate-300 font-mono text-base text-slate-900 bg-white focus:border-blue-700"
+              class="w-full px-4 py-3 rounded-lg border border-slate-300 font-mono text-base text-slate-900 bg-white focus:border-emerald-700"
             />
             <p class="text-xs text-slate-500 mt-1.5">
               Privacidade: nenhum texto digitado ou histórico de teclas é salvo; apenas WPM, erros, precisão e conclusão do nível.

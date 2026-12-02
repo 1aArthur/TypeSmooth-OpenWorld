@@ -316,7 +316,7 @@ test('Guardiões do Viveiro: cultivar unidade, colher orvalho, abater invasor po
 });
 
 test('Type RPG Fight: precisão controla turno, bônus de velocidade <= +20% e quebra carga de chefe', () => {
-  assert.equal(RPG_CHAPTERS.length, 3);
+  assert.equal(RPG_CHAPTERS.length, 5);
   const mago = RPG_CLASSES.mago;
 
   // Iniciante devagar (12 WPM) com 100% precisão não é punido (speedBonusPct = 0, outcome = critico)

@@ -122,7 +122,7 @@ export default function StudioApp() {
               class={[
                 'px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors',
                 mode() === '2d'
-                  ? 'bg-blue-700 text-white border-blue-700'
+                  ? 'bg-emerald-700 text-white border-emerald-700'
                   : 'bg-white text-slate-700 border-slate-300',
               ]}
             >
@@ -136,7 +136,7 @@ export default function StudioApp() {
               class={[
                 'px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors',
                 mode() === '2.5d'
-                  ? 'bg-blue-700 text-white border-blue-700'
+                  ? 'bg-emerald-700 text-white border-emerald-700'
                   : 'bg-white text-slate-700 border-slate-300',
               ]}
             >

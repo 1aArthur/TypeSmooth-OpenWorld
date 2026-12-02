@@ -544,7 +544,7 @@ export default function NurseryApp() {
           </div>
 
           <div class="flex items-center gap-2.5">
-            <span class="p-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
               <AppIcon name="gauge" class="w-4 h-4" />
             </span>
             <div>

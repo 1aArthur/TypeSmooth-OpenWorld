@@ -122,7 +122,7 @@ export default function BooksApp() {
                   class={[
                     'w-full text-left p-3.5 rounded-lg border transition-colors',
                     selectedBookId() === book.id
-                      ? 'bg-blue-50 border-blue-700 text-slate-900'
+                      ? 'bg-emerald-50 border-emerald-700 text-slate-900'
                       : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800',
                   ]}
                 >
@@ -158,7 +158,7 @@ export default function BooksApp() {
                   class={[
                     'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors',
                     chapterIndex() === idx()
-                      ? 'bg-blue-700 text-white border-blue-700'
+                      ? 'bg-emerald-700 text-white border-emerald-700'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50',
                   ]}
                 >
@@ -207,7 +207,7 @@ export default function BooksApp() {
             value={typedText()}
             onInput={(e) => onInput(e.currentTarget.value)}
             placeholder="Transcreva o capítulo acima..."
-            class="w-full px-4 py-3 rounded-lg border border-slate-300 font-mono text-sm text-slate-900 bg-white focus:border-blue-700"
+            class="w-full px-4 py-3 rounded-lg border border-slate-300 font-mono text-sm text-slate-900 bg-white focus:border-emerald-700"
           />
         </div>
 

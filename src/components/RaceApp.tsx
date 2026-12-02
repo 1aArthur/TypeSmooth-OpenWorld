@@ -255,7 +255,7 @@ export default function RaceApp() {
               class={[
                 'px-3 py-1.5 rounded-lg text-xs font-semibold border',
                 roomMode() === 'private_friends'
-                  ? 'bg-blue-700 text-white border-blue-700'
+                  ? 'bg-emerald-700 text-white border-emerald-700'
                   : 'bg-white text-slate-700 border-slate-300',
               ]}
             >
@@ -296,7 +296,7 @@ export default function RaceApp() {
                 class={[
                   'p-3.5 rounded-lg border text-left transition-colors',
                   selectedMapId() === m.id
-                    ? 'bg-blue-50 border-blue-700 text-slate-900'
+                    ? 'bg-emerald-50 border-emerald-700 text-slate-900'
                     : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800',
                 ]}
               >
@@ -317,7 +317,7 @@ export default function RaceApp() {
           <button
             type="button"
             onClick={startRace}
-            class="px-5 py-2.5 rounded-lg bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800"
+            class="px-5 py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800"
           >
             {raceStatus() === 'racing' ? 'Reiniciar Corrida' : 'Largar na Pista'}
           </button>
@@ -396,7 +396,7 @@ export default function RaceApp() {
                     type="button"
                     disabled={(playerRacer()?.nitroCharge ?? 0) < 50}
                     onClick={() => triggerPowerUp('nitro')}
-                    class="px-3 py-1.5 rounded bg-blue-600 disabled:bg-slate-700 text-xs font-semibold text-white"
+                    class="px-3 py-1.5 rounded bg-emerald-600 disabled:bg-slate-700 text-xs font-semibold text-white"
                   >
                     Nitro (50% carga)
                   </button>
