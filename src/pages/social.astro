@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialApp from '../components/SocialApp.tsx';
+---
+
+<BaseLayout title="Perfil, Amizades e Privacidade" activePath="/social">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">Perfil, Amizades e Privacidade</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      Nome público escolhido pelo usuário, faixa etária autodeclarada (under18|adult), amizades, chat por emoji e denúncias.
+    </p>
+  </div>
+  <SocialApp client:load />
+</BaseLayout>

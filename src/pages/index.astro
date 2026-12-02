@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HubOverview from '../components/HubOverview.tsx';
+
+const modules = [
+  {
+    href: '/jornada',
+    title: 'Jornada Estruturada',
+    meta: '55 níveis · 11 trilhas',
+    description:
+      'Evolua da fileira base à fluência em português e código, preservando IDs e contentVersion de cada etapa.',
+    cta: 'Abrir Jornada',
+  },
+  {
+    href: '/livros',
+    title: 'Livros em Domínio Público',
+    meta: 'Capítulos sincronizados',
+    description:
+      'Pratique com obras clássicas em português brasileiro salvando apenas posição, WPM, erros e precisão.',
+    cta: 'Ler e Digitar',
+  },
+  {
+    href: '/velocidade',
+    title: 'Teste de Velocidade',
+    meta: '15s a 120s · Replay visual',
+    description:
+      'Linhas aleatórias por dificuldade, métricas em tempo real e replay visual de cadência sem armazenar keylogs.',
+    cta: 'Iniciar Teste',
+  },
+  {
+    href: '/jardim',
+    title: 'Jardim de Glifos',
+    meta: 'Tower defense solo · 0 energia',
+    description:
+      'Plante torres rúnicas e digite glifos para proteger o Núcleo Botânico contra ondas de sombreados.',
+    cta: 'Defender Jardim',
+  },
+  {
+    href: '/corrida',
+    title: 'Corrida',
+    meta: '5 mapas · Nitro e poderes',
+    description:
+      'Mapas progressivos acessíveis a iniciantes, carros da equipe, bots simulados rotulados e regras estritas para menores.',
+    cta: 'Ir para a Pista',
+  },
+  {
+    href: '/codinglab',
+    title: 'CodingLab',
+    meta: 'Rust · TypeScript · SQL · Astro',
+    description:
+      'Treine sintaxe real de programação solo ou em salas privadas autorizadas por amizade.',
+    cta: 'Praticar Código',
+  },
+  {
+    href: '/estudio',
+    title: 'Estúdio 2D / 2.5D / 3D',
+    meta: 'Privado por padrão · 3D sob demanda',
+    description:
+      'Monte cenários em 2D e isométrico 2.5D com carregamento lazy de Three.js ao ativar o preview 3D.',
+    cta: 'Abrir Estúdio',
+  },
+  {
+    href: '/loja',
+    title: 'Economia e Cosméticos',
+    meta: 'Determinístico · Sem loot box',
+    description:
+      'Catálogo criado pela equipe exibindo item, custo e efeito antes da troca. Bloqueado para menores de 18 anos.',
+    cta: 'Ver Catálogo',
+  },
+  {
+    href: '/social',
+    title: 'Perfil, Amizades e Privacidade',
+    meta: 'Chat por emoji · Denúncia real',
+    description:
+      'Gerencie nome público, faixa etária autodeclarada, amizades, bloqueios e proteções para menores.',
+    cta: 'Gerenciar Conta',
+  },
+];
+---
+
+<BaseLayout
+  title="Início"
+  description="TypeSmooth-OpenWorld — Aprendizagem de digitação em português brasileiro com Jornada, Livros, Velocidade, Jardim de Glifos, Corrida, CodingLab e Estúdio."
+  activePath="/"
+>
+  <section class="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 mb-8">
+    <div class="max-w-3xl">
+      <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">
+        Aprendizagem de digitação em português brasileiro
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2 leading-tight">
+        Domine o teclado com precisão, ritmo e privacidade desde a primeira tecla.
+      </h1>
+      <p class="text-base text-slate-600 mt-3 max-w-2xl">
+        Pratique em 55 níveis progressivos, obras literárias, testes cronometrados, defesa de jardim por glifos, pistas de corrida e estúdio espacial — sem armazenar texto digitado ou keylogs.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a
+          href="/jornada"
+          class="px-5 py-2.5 rounded-lg bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800 transition-colors"
+        >
+          Começar na Trilha 01
+        </a>
+        <a
+          href="/velocidade"
+          class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-colors"
+        >
+          Fazer Teste de Velocidade
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <HubOverview client:load />
+
+  <section aria-labelledby="modulos-titulo" class="mt-10">
+    <div class="flex items-baseline justify-between mb-5">
+      <h2 id="modulos-titulo" class="text-2xl font-bold text-slate-900">
+        Modos de Prática e Criação
+      </h2>
+      <span class="text-xs text-slate-500">9 áreas integradas</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {modules.map((mod) => (
+        <article class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-xs text-slate-500">{mod.meta}</div>
+            <h3 class="text-lg font-bold text-slate-900 mt-1">{mod.title}</h3>
+            <p class="text-sm text-slate-600 mt-2">{mod.description}</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <a
+              href={mod.href}
+              class="text-sm font-semibold text-blue-700 hover:underline inline-flex items-center gap-1"
+            >
+              {mod.cta}
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

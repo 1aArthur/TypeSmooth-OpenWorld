@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BooksApp from '../components/BooksApp.tsx';
+---
+
+<BaseLayout title="Livros" activePath="/livros">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">Livros em Domínio Público</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      Pratique literatura brasileira sincronizando apenas posição, WPM, erros e precisão.
+    </p>
+  </div>
+  <BooksApp client:load />
+</BaseLayout>

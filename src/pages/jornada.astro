@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import JourneyApp from '../components/JourneyApp.tsx';
+---
+
+<BaseLayout title="Jornada (55 Níveis)" activePath="/jornada">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">Jornada de Digitação</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      55 níveis em 11 trilhas progressivas com IDs e versões preservadas.
+    </p>
+  </div>
+  <JourneyApp client:load />
+</BaseLayout>

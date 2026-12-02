@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodingLabApp from '../components/CodingLabApp.tsx';
+---
+
+<BaseLayout title="CodingLab" activePath="/codinglab">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">CodingLab</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      Prática de digitação técnica em Rust, TypeScript, SQL e Astro com salas privadas para amizades aceitas.
+    </p>
+  </div>
+  <CodingLabApp client:load />
+</BaseLayout>

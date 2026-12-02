@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SpeedTestApp from '../components/SpeedTestApp.tsx';
+---
+
+<BaseLayout title="Teste de Velocidade" activePath="/velocidade">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">Teste de Velocidade e Replay Visual</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      Escolha duração e dificuldade, pratique com linhas aleatórias e analise o replay visual por intervalos.
+    </p>
+  </div>
+  <SpeedTestApp client:load />
+</BaseLayout>

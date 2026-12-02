@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StudioApp from '../components/StudioApp.tsx';
+---
+
+<BaseLayout title="Estúdio 2D / 2.5D / 3D" activePath="/estudio">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">Estúdio 2D / 2.5D / 3D</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      Projetos privados por padrão, sem publicação pública. O módulo Three.js 3D é carregado sob demanda.
+    </p>
+  </div>
+  <StudioApp client:visible />
+</BaseLayout>

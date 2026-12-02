@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ShopApp from '../components/ShopApp.tsx';
+---
+
+<BaseLayout title="Loja e Energia" activePath="/loja">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">Economia e Cosméticos da Equipe</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      Regeneração de energia 1/h até 20, boost manual 5×, filas FIFO de boosters e catálogo determinístico sem UGC.
+    </p>
+  </div>
+  <ShopApp client:load />
+</BaseLayout>

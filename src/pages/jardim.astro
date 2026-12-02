@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GardenApp from '../components/GardenApp.tsx';
+---
+
+<BaseLayout title="Jardim de Glifos" activePath="/jardim">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">Jardim de Glifos</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      Tower defense solo de digitação com torres rúnicas originais. Energia do servidor não é debitada neste modo.
+    </p>
+  </div>
+  <GardenApp client:load />
+</BaseLayout>

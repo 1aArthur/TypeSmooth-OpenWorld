@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RaceApp from '../components/RaceApp.tsx';
+---
+
+<BaseLayout title="Corrida" activePath="/corrida">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-slate-900">Corrida de Digitação</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      5 mapas progressivos, carros customizados pela equipe, bots simulados identificados e chat efêmero com proteção para menores.
+    </p>
+  </div>
+  <RaceApp client:load />
+</BaseLayout>

@@ -1,0 +1,244 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { JOURNEY_CONTENT_VERSION, JOURNEY_LEVELS, getJourneyTracks } from './journey.ts';
+import {
+  buildReplayTimeline,
+  calculateAccuracy,
+  calculateWpm,
+  evaluateTypingProgress,
+  generateRandomLines,
+} from './typing.ts';
+import {
+  ENERGY_CAP,
+  MANUAL_BOOST_DURATION_MS,
+  MANUAL_BOOST_TICK_MS,
+  REGEN_INTERVAL_MS,
+  activateManual5xBoost,
+  applyValidatedReward,
+  createInitialEconomyState,
+  debitGardenOrMinigameEnergy,
+  enqueueBooster,
+  purchaseCosmetic,
+  settleEnergy,
+} from './economy.ts';
+import {
+  canJoinPrivateRoom,
+  canJoinPublicMatchmaking,
+  canUsePrivateEmojiChat,
+  redactRaceChatForRecipient,
+} from './privacy.ts';
+import {
+  createInitialGardenState,
+  handleGardenKey,
+  plantTowerOnSlot,
+  spawnGardenEnemy,
+  stepGardenSimulation,
+} from './garden.ts';
+import { RACE_MAPS, applyPowerUp, createSimulatedBotsForMap, stepRaceFrame } from './race.ts';
+
+test('Journey possui exatamente 55 níveis em 11 trilhas com IDs e contentVersion preservados', () => {
+  assert.equal(JOURNEY_LEVELS.length, 55);
+  const tracks = getJourneyTracks();
+  assert.equal(tracks.length, 11);
+  for (const track of tracks) {
+    assert.equal(track.levels.length, 5);
+  }
+  assert.equal(JOURNEY_LEVELS[0].id, 'trilha-01-nivel-01');
+  assert.equal(JOURNEY_LEVELS[54].id, 'trilha-11-nivel-05');
+  assert.ok(JOURNEY_LEVELS.every((l) => l.contentVersion === JOURNEY_CONTENT_VERSION));
+});
+
+test('Métricas de digitação calculam WPM, precisão e conclusão sem keylog', () => {
+  assert.equal(calculateWpm(250, 60000), 50);
+  assert.equal(calculateAccuracy(95, 100), 95);
+  const res = evaluateTypingProgress('casa azul', 'casa azul', 12000, 0);
+  assert.equal(res.completed, true);
+  assert.equal(res.accuracy, 100);
+  assert.ok(res.wpm > 0);
+
+  const lines = generateRandomLines('iniciante', 3, 6, () => 0.1);
+  assert.equal(lines.length, 3);
+  const summary = buildReplayTimeline([
+    { elapsedMs: 1000, wpm: 40, accuracy: 96, correctChars: 10, errorChars: 0 },
+    { elapsedMs: 2000, wpm: 56, accuracy: 92, correctChars: 20, errorChars: 1 },
+  ]);
+  assert.equal(summary.peakWpm, 56);
+  assert.equal(summary.avgWpm, 48);
+  assert.equal(summary.minAccuracy, 92);
+});
+
+test('Economia: regeneração 1/h até 20, boost 5x 30min +1/12min máx +2, sem acúmulo ou extensão cheio', () => {
+  const t0 = 1_700_000_000_000;
+  let state = { ...createInitialEconomyState(t0), energy: 17 };
+
+  // 2 horas => +2 energia (19/20)
+  state = settleEnergy(state, t0 + 2 * REGEN_INTERVAL_MS);
+  assert.equal(state.energy, 19);
+
+  // Ativar boost 5x com 19/20; teto 20 impede passar de 20
+  const act = activateManual5xBoost(state, t0 + 2 * REGEN_INTERVAL_MS);
+  assert.equal(act.ok, true);
+  if (!act.ok) return;
+
+  // Tentar ativar novamente enquanto ativo deve falhar
+  const second = activateManual5xBoost(act.state, t0 + 2 * REGEN_INTERVAL_MS + 60_000);
+  assert.equal(second.ok, false);
+
+  // Avança 24 min => só pode ganhar +1 porque teto é 20
+  const afterBoost = settleEnergy(act.state, t0 + 2 * REGEN_INTERVAL_MS + MANUAL_BOOST_DURATION_MS);
+  assert.equal(afterBoost.energy, ENERGY_CAP);
+
+  // Com energia cheia (20/20), boost não pode ser ativado/estendido
+  const fullAttempt = activateManual5xBoost(afterBoost, t0 + 3 * REGEN_INTERVAL_MS);
+  assert.equal(fullAttempt.ok, false);
+
+  // Testar janela de +2 máximo quando há espaço (ex: 10/20)
+  const lowState = { ...createInitialEconomyState(t0), energy: 10 };
+  const lowBoost = activateManual5xBoost(lowState, t0);
+  assert.equal(lowBoost.ok, true);
+  if (!lowBoost.ok) return;
+  const settled2 = settleEnergy(lowBoost.state, t0 + 2 * MANUAL_BOOST_TICK_MS);
+  assert.equal(settled2.energy, 12);
+  const settledEnd = settleEnergy(lowBoost.state, t0 + MANUAL_BOOST_DURATION_MS);
+  assert.equal(settledEnd.energy, 12); // máximo +2, mesmo se 30/12 > 2
+});
+
+test('Economia: filas FIFO independentes sem multiplicação empilhada, bloqueio under18 e zero débito em minigames', () => {
+  const t0 = 1_700_000_000_000;
+  let state = createInitialEconomyState(t0);
+  state = {
+    ...state,
+    xpBoosterQueue: enqueueBooster(state.xpBoosterQueue, {
+      id: 'xp-2',
+      kind: 'xp',
+      multiplier: 2.0,
+      remainingSeconds: 600,
+      sourceLabel: 'Segundo na fila',
+    }),
+    crystalBoosterQueue: [
+      {
+        id: 'cr-1',
+        kind: 'crystals',
+        multiplier: 1.5,
+        remainingSeconds: 600,
+        sourceLabel: 'Primeiro cristais',
+      },
+      {
+        id: 'cr-2',
+        kind: 'crystals',
+        multiplier: 2.0,
+        remainingSeconds: 600,
+        sourceLabel: 'Segundo cristais',
+      },
+    ],
+  };
+
+  // Só aplica cabeça da fila (1.5x XP, 1.5x cristais), nunca 1.5 * 2.0 = 3.0!
+  const reward = applyValidatedReward(state, 100, 20);
+  assert.equal(reward.grantedXp, 150);
+  assert.equal(reward.grantedCrystals, 30);
+
+  // Ganhos não-positivos não recebem bônus
+  const zeroReward = applyValidatedReward(state, 0, -5);
+  assert.equal(zeroReward.grantedXp, 0);
+  assert.equal(zeroReward.grantedCrystals, 0);
+
+  // Menor de 18 anos não pode comprar na loja
+  const blockedBuy = purchaseCosmetic(state, 'paint-esmeralda', 'under18');
+  assert.equal(blockedBuy.ok, false);
+
+  // Adulto com saldo compra deterministicamente
+  const adultBuy = purchaseCosmetic(state, 'paint-esmeralda', 'adult');
+  assert.equal(adultBuy.ok, true);
+  if (adultBuy.ok) {
+    assert.equal(adultBuy.state.crystals, 20);
+    assert.ok(adultBuy.state.ownedCosmeticIds.includes('paint-esmeralda'));
+  }
+
+  // Jardim/minigames nunca debitam energia no servidor sem contrato aprovado
+  assert.equal(debitGardenOrMinigameEnergy(state).energy, state.energy);
+});
+
+test('Privacidade e menores: salas privadas com amigos, chat 1:1 bloqueado e redação Jogador #N', () => {
+  assert.equal(canJoinPublicMatchmaking('under18'), false);
+  assert.equal(canJoinPublicMatchmaking('adult'), true);
+  assert.equal(canUsePrivateEmojiChat('under18'), false);
+  assert.equal(canUsePrivateEmojiChat('adult'), true);
+
+  const relations = [
+    { userId: 'u-amigo', displayName: 'Bia', status: 'accepted' as const, blocked: false },
+    { userId: 'u-bloq', displayName: 'Caio', status: 'accepted' as const, blocked: true },
+  ];
+  assert.equal(canJoinPrivateRoom('under18', ['u-amigo'], relations).allowed, true);
+  assert.equal(canJoinPrivateRoom('under18', ['u-amigo', 'u-estranho'], relations).allowed, false);
+  assert.equal(canJoinPrivateRoom('under18', ['u-bloq'], relations).allowed, false);
+
+  const msg = {
+    id: 'm1',
+    roomId: 'room-1',
+    senderId: 'adult-99',
+    senderPseudonym: 'PilotoCarlos',
+    senderAgeTier: 'adult' as const,
+    slotNumber: 3,
+    text: 'Boa corrida pessoal!',
+    sentAtMs: 12345,
+  };
+
+  // Para destinatário under18: redigido estritamente como Jogador #3 sem texto, playerId ou pseudônimo
+  const forMinor = redactRaceChatForRecipient(msg, 'under18', new Set());
+  assert.ok(forMinor);
+  assert.equal(forMinor.redacted, true);
+  assert.equal(forMinor.senderDisplay, 'Jogador #3');
+  assert.equal(forMinor.text, null);
+  assert.equal(forMinor.senderId, null);
+  assert.equal(forMinor.senderPseudonym, null);
+
+  // Se bloqueado, nem entrega
+  assert.equal(redactRaceChatForRecipient(msg, 'adult', new Set(['adult-99'])), null);
+});
+
+test('Jardim de Glifos: plantar torre, digitar palavra e avançar simulação', () => {
+  let g = createInitialGardenState(true);
+  const plant = plantTowerOnSlot(g, 0, 'semente');
+  assert.equal(plant.ok, true);
+  if (plant.ok) g = plant.state;
+
+  const enemy = { ...spawnGardenEnemy(g, 'rastejante', 1), word: 'sol', hp: 30, maxHp: 30 };
+  g = { ...g, enemies: [enemy], spawnQueue: [] };
+
+  g = handleGardenKey(g, 's').state;
+  g = handleGardenKey(g, 'o').state;
+  const fin = handleGardenKey(g, 'l');
+  assert.equal(fin.event, 'kill');
+  assert.equal(fin.state.wordsDefeated, 1);
+
+  const afterStep = stepGardenSimulation(fin.state, 0.05);
+  assert.ok(afterStep.wave >= 1);
+});
+
+test('Corrida: 5 mapas progressivos, bots simulados rotulados e nitro/poderes', () => {
+  assert.equal(RACE_MAPS.length, 5);
+  assert.equal(RACE_MAPS[0].beginnerAssist, true);
+  const bots = createSimulatedBotsForMap(RACE_MAPS[0]);
+  assert.ok(bots.every((b) => b.isSimulatedBot && b.botBadge === 'Bot Simulado'));
+
+  const player = {
+    id: 'me',
+    displayName: 'Você',
+    isSimulatedBot: false,
+    botBadge: null,
+    distanceMeters: 0,
+    speedMps: 14,
+    nitroCharge: 60,
+    nitroActiveSec: 0,
+    shieldActiveSec: 0,
+    finishedRank: null,
+    paintHex: '#1d4ed8',
+  };
+  const boosted = applyPowerUp(player, 'nitro');
+  assert.equal(boosted.nitroCharge, 10);
+  assert.equal(boosted.nitroActiveSec, 3.0);
+
+  const stepped = stepRaceFrame([boosted, ...bots], RACE_MAPS[0], 0.05);
+  assert.ok(stepped[0].distanceMeters > 0);
+});
